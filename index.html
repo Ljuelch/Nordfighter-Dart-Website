@@ -206,7 +206,7 @@
     .hero-meta {
       display: flex;
       gap: 22px;
-      margin-bottom: 30px;
+      margin-bottom: 20px;
       font-family: 'Spline Sans Mono', monospace;
       font-size: 11px;
       letter-spacing: 0.16em;
@@ -221,45 +221,49 @@
     .hero-wordmark {
       position: relative;
       display: inline-block;
-      padding: 6px 0 10px;
+      padding: 0;
       margin-bottom: 30px;
+      line-height: 1;
     }
-    
+
     .stripe-layer {
       position: absolute;
-      left: 0;
-      right: -40px;
-      top: 0;
-      bottom: 0;
-      overflow: hidden;
+      left: -80px;
+      right: -120px;
+      top: -10px;
+      bottom: -10px;
+      overflow: visible;
+      z-index: 0;
     }
-    
+
     .stripe {
       position: absolute;
-      height: 160%;
-      top: -30%;
-      transform: skewX(-22deg);
+      height: 180%;
+      top: -15%;
+      transform: skewX(-18deg);
     }
-    
-    .stripe-1 { left: 0; width: 26px; background: #b8433a; opacity: 0.85; }
-    .stripe-2 { left: 7%; width: 7px; background: #e8e4da; opacity: 0.5; }
-    .stripe-3 { left: 10.5%; width: 3px; background: #b8433a; opacity: 0.6; }
-    .stripe-4 { right: 14%; width: 60px; background: #1a1b19; opacity: 1; }
-    .stripe-5 { right: 11%; width: 4px; background: #e8e4da; opacity: 0.28; }
-    .stripe-6 { right: 5%; width: 14px; background: #b8433a; opacity: 0.4; }
+
+    .stripe-1 { left: 0; width: 48px; background: #b8433a; opacity: 1; }
+    .stripe-2 { left: 50px; width: 12px; background: #a8a296; opacity: 0.7; }
+    .stripe-3 { left: 65px; width: 8px; background: #b8433a; opacity: 0.8; }
+    .stripe-4 { right: 120px; width: 90px; background: #2a2a28; opacity: 1; }
+    .stripe-5 { right: 75px; width: 8px; background: #999999; opacity: 0.6; }
+    .stripe-6 { right: 20px; width: 45px; background: #b8433a; opacity: 1; }
     
     .hero-title {
       font-size: 104px;
-      margin: 0 0 0 56px;
+      margin: 0;
+      padding: 0;
       position: relative;
       z-index: 2;
     }
-    
+
     .hero-subtitle {
       display: flex;
       gap: 16px;
       align-items: baseline;
-      margin: 12px 0 0 56px;
+      margin: 0;
+      padding: 0;
       position: relative;
       z-index: 2;
     }
