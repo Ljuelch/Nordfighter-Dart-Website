@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nord Fighter Berlin e.V. — Steeldart Verein</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Archivo:wght@500;600;700;900&family=Instrument+Serif:ital@1&family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reset & Base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+    }
+    
+    body {
+      background: #0c0d0c;
+      color: #e8e4da;
+      font-family: 'Archivo', sans-serif;
+      font-weight: 500;
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+    
+    /* Design Tokens */
+    :root {
+      --bg: #0c0d0c;
+      --surface: #111210;
+      --surface-alt: #141513;
+      --stripe-dark: #1a1b19;
+      --text: #e8e4da;
+      --text-mid: #cfc9be;
+      --text-muted: #a8a296;
+      --text-dim: #8f8a80;
+      --text-faint: #8a847a;
+      --text-faintest: #6f6a62;
+      --red: #b8433a;
+      --red-hover: #a13a32;
+      --red-glow: rgba(154,42,36,.30);
+      --green: #7d9c88;
+      --green-glow: rgba(45,97,64,.16);
+      --hairline: rgba(232,228,218,.1);
+      --hairline-soft: rgba(232,228,218,.09);
+      --border-ghost: rgba(232,228,218,.28);
+    }
+    
+    /* Typography */
+    h1 {
+      font-family: 'Big Shoulders Display', display;
+      font-size: 104px;
+      font-weight: 800;
+      line-height: 0.84;
+      text-transform: uppercase;
+      letter-spacing: 0.005em;
+    }
+    
+    h2 {
+      font-family: 'Big Shoulders Display', display;
+      font-size: 42px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 1em;
+    }
+    
+    /* Header / Navigation */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 26px 56px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .logo-image {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    
+    .logo-text h3 {
+      font-family: 'Big Shoulders Display', display;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1.2;
+      margin: 0;
+    }
+    
+    .logo-text p {
+      font-family: 'Archivo', sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      color: #9b958a;
+      margin: 0;
+    }
+    
+    nav {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+    
+    nav a {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      text-decoration: none;
+      transition: color 150ms ease-out;
+    }
+    
+    nav a:hover {
+      color: var(--text);
+    }
+    
+    .btn-member {
+      border: 1px solid var(--border-ghost);
+      padding: 11px 20px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      background: transparent;
+      cursor: pointer;
+      transition: all 150ms ease-out;
+    }
+    
+    .btn-member:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+    
+    /* Hero Section */
+    section#nf-home {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 60px;
+      align-items: center;
+      padding: 44px 84px 78px 84px;
+      min-height: 600px;
+    }
+    
+    #nf-home::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: 
+        radial-gradient(ellipse 70% 55% at 62% 42%, var(--red-glow), transparent 68%),
+        radial-gradient(ellipse 50% 40% at 20% 85%, var(--green-glow), transparent 70%),
+        var(--bg);
+    }
+    
+    #nf-home::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(180deg, rgba(12,13,12,.55) 0%, rgba(12,13,12,.10) 40%, rgba(12,13,12,.92) 100%);
+      pointer-events: none;
+    }
+    
+    .hero-watermark {
+      position: absolute;
+      top: 20px;
+      left: 66%;
+      transform: translateX(-50%);
+      width: 620px;
+      height: 620px;
+      background: center/contain no-repeat;
+      filter: grayscale(1) contrast(1.15);
+      mix-blend-mode: screen;
+      opacity: 0.14;
+      -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 40%, transparent 68%);
+      mask-image: radial-gradient(circle at 50% 46%, #000 40%, transparent 68%);
+      pointer-events: none;
+    }
+    
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .hero-meta {
+      display: flex;
+      gap: 22px;
+      margin-bottom: 30px;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--text-faintest);
+      text-transform: uppercase;
+    }
+    
+    .hero-meta span:nth-child(even) {
+      color: #3f3c37;
+    }
+    
+    .hero-wordmark {
+      position: relative;
+      display: inline-block;
+      padding: 6px 0 10px;
+      margin-bottom: 30px;
+    }
+    
+    .stripe-layer {
+      position: absolute;
+      left: 0;
+      right: -40px;
+      top: 0;
+      bottom: 0;
+      overflow: hidden;
+    }
+    
+    .stripe {
+      position: absolute;
+      height: 160%;
+      top: -30%;
+      transform: skewX(-22deg);
+    }
+    
+    .stripe-1 { left: 0; width: 26px; background: #b8433a; opacity: 0.85; }
+    .stripe-2 { left: 7%; width: 7px; background: #e8e4da; opacity: 0.5; }
+    .stripe-3 { left: 10.5%; width: 3px; background: #b8433a; opacity: 0.6; }
+    .stripe-4 { right: 14%; width: 60px; background: #1a1b19; opacity: 1; }
+    .stripe-5 { right: 11%; width: 4px; background: #e8e4da; opacity: 0.28; }
+    .stripe-6 { right: 5%; width: 14px; background: #b8433a; opacity: 0.4; }
+    
+    .hero-title {
+      font-size: 104px;
+      margin: 0 0 0 56px;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .hero-subtitle {
+      display: flex;
+      gap: 16px;
+      align-items: baseline;
+      margin: 12px 0 0 56px;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .hero-subtitle .berlin {
+      font-family: 'Big Shoulders Display', display;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: var(--text-mid);
+      text-transform: uppercase;
+    }
+    
+    .hero-subtitle .ev {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: #7d9c88;
+      text-transform: uppercase;
+    }
+    
+    .hero-description {
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--text-muted);
+      max-width: 430px;
+      margin: 30px 0 38px 0;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .hero-cta {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      padding: 15px 28px;
+      border: none;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 150ms ease-out;
+      text-decoration: none;
+      display: inline-block;
+    }
+    
+    .btn-primary:hover {
+      background: var(--red-hover);
+    }
+    
+    .link-secondary {
+      color: var(--text-mid);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(207,201,190,.35);
+      padding-bottom: 4px;
+      transition: color 150ms ease-out;
+    }
+    
+    .link-secondary:hover {
+      color: var(--text);
+    }
+    
+    /* Hero Stats Bar */
+    .hero-stats {
+      position: relative;
+      z-index: 1;
+      border-left: 1px solid var(--hairline);
+      padding-left: 32px;
+      margin-left: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      align-items: flex-start;
+    }
+    
+    .stat {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .stat-value {
+      font-family: 'Big Shoulders Display', display;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    
+    .stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: #8a847a;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+    
+    /* Ticker */
+    .ticker {
+      background: var(--surface-alt);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      padding: 12px 0;
+      overflow: hidden;
+    }
+    
+    .ticker-content {
+      display: flex;
+      width: max-content;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--text-faint);
+      white-space: nowrap;
+      animation: marquee 26s linear infinite;
+    }
+    
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-content {
+        animation: none;
+      }
+    }
+    
+    .ticker-item {
+      padding-right: 70px;
+    }
+    
+    .ticker-separator {
+      display: inline-block;
+      margin: 0 8px;
+    }
+    
+    .ticker-separator.red { color: var(--red); }
+    .ticker-separator.green { color: var(--green); }
+    
+    /* Section Styling */
+    section {
+      border-top: 1px solid var(--hairline);
+      padding: 76px 56px;
+    }
+    
+    /* News Grid */
+    .news-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 2em;
+    }
+    
+    .news-header a {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--text-faint);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(138,132,122,.4);
+      padding-bottom: 3px;
+      text-transform: uppercase;
+      transition: color 150ms ease-out;
+    }
+    
+    .news-header a:hover {
+      color: var(--text);
+    }
+    
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--hairline);
+      border: 1px solid var(--hairline);
+    }
+    
+    .news-card {
+      background: var(--surface);
+      padding: 30px 26px 34px;
+      transition: background 150ms ease-out;
+    }
+    
+    .news-card:hover {
+      background: #161714;
+    }
+    
+    .news-tag {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    
+    .news-date {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      color: var(--text-faintest);
+      margin-left: auto;
+    }
+    
+    .news-title {
+      font-family: 'Big Shoulders Display', display;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.06;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    
+    .news-text {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-dim);
+    }
+    
+    .tag-termin { color: var(--red); }
+    .tag-ergebnis { color: var(--green); }
+    .tag-verein { color: var(--green); }
+    
+    /* Teams Section */
+    .teams-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    
+    .team-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 200px 400px 90px;
+      gap: 28px;
+      align-items: center;
+      padding: 26px 0;
+      border-top: 1px solid var(--hairline);
+    }
+    
+    .team-number {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      color: var(--text-faintest);
+    }
+    
+    .team-name {
+      font-family: 'Big Shoulders Display', display;
+      font-size: 30px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    
+    .team-league {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    
+    .team-league.primary { color: var(--red); }
+    .team-league.secondary { color: var(--green); }
+    
+    .team-description {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-dim);
+    }
+    
+    .team-count {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      color: var(--text-faintest);
+      text-align: right;
+    }
+    
+    /* Jersey Section */
+    .jersey-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 0;
+    }
+    
+    .jersey-left {
+      background: linear-gradient(160deg, #17120f, var(--bg));
+      border-right: 1px solid var(--hairline);
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 500px;
+    }
+    
+    .jersey-image {
+      max-width: 400px;
+      filter: drop-shadow(0 26px 46px rgba(184,67,58,.22));
+    }
+    
+    .jersey-right {
+      padding: 70px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .jersey-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    
+    .jersey-right h2 {
+      font-size: 54px;
+      line-height: 0.94;
+      margin-bottom: 24px;
+    }
+    
+    .jersey-description {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text-dim);
+      max-width: 400px;
+      margin-bottom: 24px;
+    }
+    
+    .btn-secondary {
+      border: 1px solid var(--border-ghost);
+      padding: 13px 26px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      background: transparent;
+      cursor: pointer;
+      transition: all 150ms ease-out;
+      text-decoration: none;
+      display: inline-block;
+      width: fit-content;
+    }
+    
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+    
+    /* Spielplan Section */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+    }
+    
+    .schedule-list h3 {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--text-faintest);
+      text-transform: uppercase;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(232,228,218,.22);
+      margin-bottom: 0;
+    }
+    
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+    
+    .match-date-list {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      color: var(--text-faintest);
+      width: 74px;
+    }
+    
+    .opponent {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    
+    .location-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      margin-right: 12px;
+    }
+    
+    .location-badge.home { color: var(--green); }
+    .location-badge.away { color: var(--red); }
+    
+    .match-time {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    
+    .result-score {
+      font-family: 'Big Shoulders Display', display;
+      font-size: 26px;
+      font-weight: 800;
+      margin-left: 12px;
+    }
+    
+    .result-status {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-right: 12px;
+    }
+    
+    .status-win { color: var(--green); }
+    .status-loss { color: var(--red); }
+    .status-draw { color: var(--text-faintest); }
+    
+    /* Training Section */
+    .training-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+    }
+    
+    .training-schedule {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .training-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 130px;
+      gap: 16px;
+      padding: 17px 0;
+      border-bottom: 1px solid var(--hairline-soft);
+      align-items: flex-start;
+    }
+    
+    .day {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    
+    .group {
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+    
+    .time {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+    
+    .address-block {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-dim);
+      margin-top: 24px;
+    }
+    
+    .address-note {
+      font-size: 13px;
+      color: var(--text-faintest);
+      margin-top: 8px;
+    }
+    
+    .map-placeholder {
+      border: 1px solid rgba(232,228,218,.14);
+      min-height: 280px;
+      background: repeating-linear-gradient(
+        45deg,
+        #131412 0 18px,
+        #0f100e 18px 36px
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      color: var(--text-faintest);
+      letter-spacing: 0.1em;
+    }
+    
+    /* Gallery Section */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 186px;
+      gap: 10px;
+      background: var(--hairline);
+    }
+    
+    .gallery-item {
+      background: #151614;
+      border: 1px solid var(--hairline);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .gallery-item:nth-child(1),
+    .gallery-item:nth-child(5) {
+      grid-column: span 2;
+    }
+    
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .gallery-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      background: rgba(12,13,12,.7);
+      padding: 5px 11px;
+    }
+    
+    /* Contact & Footer */
+    .contact-section {
+      position: relative;
+      overflow: hidden;
+      padding: 90px 56px 76px;
+    }
+    
+    .contact-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse 60% 90% at 78% 50%, var(--green-glow), transparent 70%);
+      pointer-events: none;
+    }
+    
+    .contact-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 60px;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 64px;
+    }
+    
+    .contact-top h2 {
+      font-size: 82px;
+      line-height: 0.9;
+      max-width: 600px;
+    }
+    
+    .contact-text {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-dim);
+      max-width: 480px;
+    }
+    
+    .contact-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .btn-member-cta {
+      background: var(--red);
+      color: #fff;
+      padding: 15px 28px;
+      border: none;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      width: fit-content;
+      transition: background 150ms ease-out;
+    }
+    
+    .btn-member-cta:hover {
+      background: var(--red-hover);
+    }
+    
+    .btn-email {
+      border: 1px solid var(--border-ghost);
+      padding: 11px 20px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-mid);
+      background: transparent;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      width: fit-content;
+      transition: all 150ms ease-out;
+    }
+    
+    .btn-email:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+    
+    footer {
+      position: relative;
+      z-index: 1;
+      margin-top: auto;
+      padding-top: 26px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--text-faintest);
+      text-transform: uppercase;
+    }
+    
+    footer a {
+      color: var(--text-faintest);
+      text-decoration: none;
+      transition: color 150ms ease-out;
+      display: inline;
+      margin-left: 24px;
+    }
+    
+    footer a:first-of-type {
+      margin-left: 0;
+    }
+    
+    footer a:hover {
+      color: var(--text);
+    }
+    
+    /* Responsive */
+    @media (max-width: 1200px) {
+      section#nf-home {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding: 44px 56px;
+      }
+      
+      .hero-stats {
+        border-left: none;
+        border-top: 1px solid var(--hairline);
+        padding-left: 0;
+        padding-top: 26px;
+        margin-left: 0;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: stretch;
+      }
+      
+      .hero-title {
+        font-size: 72px;
+      }
+    }
+    
+    @media (max-width: 900px) {
+      .news-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .schedule-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .training-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .jersey-section {
+        grid-template-columns: 1fr;
+      }
+      
+      .jersey-left {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+      }
+      
+      .team-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .gallery-item:nth-child(1),
+      .gallery-item:nth-child(5) {
+        grid-column: span 1;
+      }
+      
+      nav {
+        display: none;
+      }
+    }
+    
+    @media (max-width: 600px) {
+      header {
+        padding: 16px 20px;
+      }
+      
+      section {
+        padding: 48px 20px;
+      }
+      
+      h2 {
+        font-size: 30px;
+      }
+      
+      .hero-title {
+        font-size: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-section">
+      <img src="logo.jpeg" alt="Nord Fighter Logo" class="logo-image">
+      <div class="logo-text">
+        <h3>NORD FIGHTER</h3>
+        <p>BERLIN E.V.</p>
+      </div>
+    </div>
+    <nav>
+      <a href="#nf-home">Start</a>
+      <a href="#nf-team">Team</a>
+      <a href="#nf-spielplan">Spielplan</a>
+      <a href="#nf-training">Spielstätte</a>
+      <a href="#nf-galerie">Galerie</a>
+      <a href="#nf-kontakt">Kontakt</a>
+    </nav>
+    <button class="btn-member">Mitglied werden</button>
+  </header>
+  
+  <section id="nf-home">
+    <div class="hero-watermark" style="background-image: url('logo.jpeg');"></div>
+    <div class="hero-content">
+      <div class="hero-meta">
+        <span>13359 BERLIN</span><span>/</span><span>STEELDART</span><span>/</span><span>EST. 2014</span>
+      </div>
+      <div class="hero-wordmark">
+        <div class="stripe-layer">
+          <div class="stripe stripe-1"></div><div class="stripe stripe-2"></div><div class="stripe stripe-3"></div><div class="stripe stripe-4"></div><div class="stripe stripe-5"></div><div class="stripe stripe-6"></div>
+        </div>
+        <h1 class="hero-title">NORD FIGHTER</h1>
+      </div>
+      <div class="hero-subtitle">
+        <span class="berlin">BERLIN</span>
+        <span class="ev">e.V.</span>
+      </div>
+      <p class="hero-description">Steeldart im Norden der Stadt: drei Mannschaften im Ligabetrieb, ein Vereinsheim mit vier Boards und ein offener Abend, zu dem jeder ohne Anmeldung kommen kann.</p>
+      <div class="hero-cta">
+        <a href="#nf-training" class="btn-primary">Mittwochs vorbeikommen</a>
+        <a href="#nf-spielplan" class="link-secondary">Saison 2026 ansehen</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-value">03</div><div class="stat-label">Mannschaften</div></div>
+      <div class="stat"><div class="stat-value">2014</div><div class="stat-label">Gegründet</div></div>
+      <div class="stat"><div class="stat-value">47</div><div class="stat-label">Mitglieder</div></div>
+      <div class="stat"><div class="stat-value">12</div><div class="stat-label">180er Saison</div></div>
+      <div class="stat"><div class="stat-value">04</div><div class="stat-label">Boards</div></div>
+    </div>
+  </section>
+  
+  <div class="ticker">
+    <div class="ticker-content">
+      <div class="ticker-item">SCHNUPPERTRAINING JEDEN MITTWOCH AB 19:00 <span class="ticker-separator red">✦</span> VEREINSPOKAL 2026 — ANMELDUNG OFFEN <span class="ticker-separator green">✦</span> NEUES TRIKOT AB SOFORT BESTELLBAR <span class="ticker-separator red">✦</span></div>
+      <div class="ticker-item">SCHNUPPERTRAINING JEDEN MITTWOCH AB 19:00 <span class="ticker-separator red">✦</span> VEREINSPOKAL 2026 — ANMELDUNG OFFEN <span class="ticker-separator green">✦</span> NEUES TRIKOT AB SOFORT BESTELLBAR <span class="ticker-separator red">✦</span></div>
+    </div>
+  </div>
+  
+  <section id="nf-news">
+    <div class="news-header">
+      <h2>Aus dem Verein</h2>
+      <a href="#all-news">Alle Beiträge</a>
+    </div>
+    <div class="news-grid">
+      <div class="news-card">
+        <div class="news-tag"><span class="tag-dot tag-ergebnis"></span><span>ERGEBNIS</span><span class="news-date">12.06.</span></div>
+        <h3 class="news-title">1. Mannschaft gewinnt Lokalderby 6:2</h3>
+        <p class="news-text">Ein spannendes Heimspiel gegen die Dart Devils endete mit einem klaren Sieg für unsere erste Mannschaft.</p>
+      </div>
+      <div class="news-card">
+        <div class="news-tag"><span class="tag-dot tag-termin"></span><span>TERMIN</span><span class="news-date">05.06.</span></div>
+        <h3 class="news-title">Vereinspokal 2026 – Anmeldung offen</h3>
+        <p class="news-text">Der diesjährige Vereinspokal findet am 21. Juni statt. Alle Spieler können sich jetzt anmelden.</p>
+      </div>
+      <div class="news-card">
+        <div class="news-tag"><span class="tag-dot tag-verein"></span><span>VEREIN</span><span class="news-date">28.05.</span></div>
+        <h3 class="news-title">Neue Trainingszeiten ab Juli</h3>
+        <p class="news-text">Aufgrund der Sommerpause haben wir die Trainingszeiten angepasst. Alle Infos auf der Spielstätte Seite.</p>
+      </div>
+    </div>
+  </section>
+  
+  <section id="nf-team">
+    <h2>Mannschaften</h2>
+    <div class="teams-list">
+      <div class="team-row"><div class="team-number">01</div><div class="team-name">Nord Fighter 1</div><div class="team-league primary">Kreisliga A</div><div class="team-description">Die erste Mannschaft trägt die Fahnen des Vereins in der höchsten Liga.</div><div class="team-count">8 Spieler</div></div>
+      <div class="team-row"><div class="team-number">02</div><div class="team-name">Nord Fighter 2</div><div class="team-league secondary">Kreisliga C</div><div class="team-description">Erfahrene und ambitionierte Spieler, die regelmäßig trainieren.</div><div class="team-count">6 Spieler</div></div>
+      <div class="team-row"><div class="team-number">03</div><div class="team-name">Freizeitrunde</div><div class="team-league secondary">Ohne Liga</div><div class="team-description">Offen für alle, die Spaß am Dart haben ohne Wettkampfdruck.</div><div class="team-count">12+ Spieler</div></div>
+    </div>
+  </section>
+  
+  <section class="jersey-section">
+    <div class="jersey-left">
+      <img src="trikot.png" alt="Nord Fighter Trikot 2026" class="jersey-image">
+    </div>
+    <div class="jersey-right">
+      <div class="jersey-kicker">Neu für 2026</div>
+      <h2>Kompass, Skyline,<br>Board.</h2>
+      <p class="jersey-description">Das neue Trikot verbindet die Berliner Skyline mit unserem Vereinslogo. Kompass für Orientierung, Funkturm für Berlin, Dart für unser Spiel.</p>
+      <button class="btn-secondary">Trikot bestellen</button>
+    </div>
+  </section>
+  
+  <section id="nf-spielplan">
+    <h2>Spielplan & Ergebnisse</h2>
+    <div class="schedule-grid">
+      <div class="schedule-list">
+        <h3>Nächste Spiele</h3>
+        <div class="schedule-row"><span class="match-date-list">14.06.</span><span class="opponent">Dart Devils Spandau</span><span class="location-badge home">Heim</span><span class="match-time">20:00</span></div>
+        <div class="schedule-row"><span class="match-date-list">21.06.</span><span class="opponent">Bulls Eye Neukölln</span><span class="location-badge away">Auswärts</span><span class="match-time">19:30</span></div>
+        <div class="schedule-row"><span class="match-date-list">28.06.</span><span class="opponent">Zugewinngemeinschaft e.V.</span><span class="location-badge home">Heim</span><span class="match-time">20:00</span></div>
+      </div>
+      <div class="schedule-list">
+        <h3>Letzte Ergebnisse</h3>
+        <div class="schedule-row"><span class="opponent">Falken Pankow</span><span class="result-status status-win">Sieg</span><span class="result-score">6:2</span></div>
+        <div class="schedule-row"><span class="opponent">Osteagles Lichtenberg</span><span class="result-status status-loss">Niederlage</span><span class="result-score">3:5</span></div>
+        <div class="schedule-row"><span class="opponent">Steel Tip Wedding</span><span class="result-status status-draw">Unentschieden</span><span class="result-score">6:6</span></div>
+      </div>
+    </div>
+  </section>
+  
+  <section id="nf-training">
+    <h2>Training & Spielstätte</h2>
+    <div class="training-grid">
+      <div class="training-schedule">
+        <div class="training-row"><div class="day">Montag</div><div class="group">Ligatraining</div><div class="time">19:00–22:00</div></div>
+        <div class="training-row"><div class="day">Mittwoch</div><div class="group">Freizeitrunde / offen für alle</div><div class="time">19:00–23:00</div></div>
+        <div class="training-row"><div class="day">Freitag</div><div class="group">Jugend & Einsteiger</div><div class="time">18:30–21:00</div></div>
+        <div class="address-block"><strong>Sportgaststätte Nordlicht</strong><br>Osloer Str. 12<br>13359 Berlin</div>
+        <div class="address-note">Vier Dartscheiben, gemütliche Atmosphäre, Getränke & Snacks</div>
+      </div>
+      <div class="map-placeholder">[ KARTE / ANFAHRT ]</div>
+    </div>
+  </section>
+  
+  <section id="nf-galerie">
+    <h2>Galerie</h2>
+    <div class="gallery-grid">
+      <div class="gallery-item"><span class="gallery-label">Vereinsmeisterschaft</span></div>
+      <div class="gallery-item"><span class="gallery-label">Training</span></div>
+      <div class="gallery-item"><span class="gallery-label">Pokalfeier</span></div>
+      <div class="gallery-item"><span class="gallery-label">Auswärtsspiel</span></div>
+      <div class="gallery-item"><span class="gallery-label">Freizeitrunde</span></div>
+      <div class="gallery-item"><span class="gallery-label">Jahresabschluss</span></div>
+      <div class="gallery-item"><span class="gallery-label">Neujahrstraining</span></div>
+      <div class="gallery-item"><span class="gallery-label">Clubabend</span></div>
+    </div>
+  </section>
+  
+  <section id="nf-kontakt" class="contact-section">
+    <div class="contact-top">
+      <div><h2>Erste drei Pfeile<br>gehen aufs Haus.</h2><p class="contact-text">Komm vorbei und schnuppertraining. Ohne Anmeldung, ohne Verpflichtung. Jeden Mittwoch ab 19:00 Uhr bei uns im Vereinsheim.</p></div>
+      <div class="contact-buttons">
+        <button class="btn-member-cta">Mitglied werden →</button>
+        <a href="mailto:info@nordfighter-berlin.de" class="btn-email">info@nordfighter-berlin.de</a>
+      </div>
+    </div>
+    <footer>
+      <span>© 2026 Nord Fighter Berlin e.V.</span>
+      <div><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Instagram</a></div>
+    </footer>
+  </section>
+</body>
+</html>

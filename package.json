@@ -1,0 +1,13 @@
+{
+  "name": "nordfighter-website",
+  "version": "1.0.0",
+  "description": "Nord Fighter Berlin e.V. — Steeldart Verein Website",
+  "type": "module",
+  "scripts": {
+    "dev": "npx http-server -p 8000 -c-1",
+    "build": "echo 'Static site, no build needed'"
+  },
+  "keywords": ["steeldart", "dart", "berlin", "verein"],
+  "author": "Leo",
+  "license": "MIT"
+}
