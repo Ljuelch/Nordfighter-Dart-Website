@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout Trainer — Nord Fighter Berlin e.V.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Archivo:wght@500;600;700;900&family=Spline+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #131412;
+            --surface: #181917;
+            --surface-alt: #1f201e;
+            --text: #f0ede6;
+            --text-mid: #d4cfc4;
+            --text-muted: #a8a298;
+            --text-dim: #7a756d;
+            --text-faint: #6b665e;
+            --text-faintest: #555049;
+            --red: #ff3b2f;
+            --red-hover: #e02020;
+            --red-glow: rgba(255,59,47,.30);
+            --green: #00e676;
+            --green-glow: rgba(0,230,118,.15);
+            --gold: #ffab00;
+            --hairline: rgba(255,255,255,.10);
+            --hairline-soft: rgba(255,255,255,.06);
+            --border-ghost: rgba(255,255,255,.18);
+        }
+
+        body {
+            font-family: 'Archivo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        /* === Header === */
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 26px 56px 26px 40px;
+            border-bottom: 1px solid var(--hairline);
+        }
+
+        .site-header a {
+            color: var(--text-mid);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            transition: color 150ms ease-out;
+        }
+
+        .site-header a:hover {
+            color: var(--red);
+        }
+
+        .site-header .logo-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: var(--text);
+        }
+
+        .site-header .logo-link:hover { color: var(--text); }
+
+        .site-header .logo-link img {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .site-header .logo-link span {
+            font-family: 'Big Shoulders Display', display;
+            font-weight: 800;
+            font-size: 19px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        /* === Main Container === */
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 30px 56px;
+            flex: 1;
+        }
+
+        h1 {
+            font-family: 'Big Shoulders Display', display;
+            font-size: 42px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            text-align: center;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            font-size: 14px;
+            letter-spacing: 0.04em;
+        }
+
+        /* === Controls === */
+        .controls-bar {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            border: 1px solid var(--hairline);
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .range-btn {
+            padding: 10px 24px;
+            border: none;
+            border-right: 1px solid var(--hairline);
+            background: transparent;
+            color: var(--text-faintest);
+            font-family: 'Archivo', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 150ms ease-out;
+            flex: none;
+            border-radius: 0;
+        }
+
+        .range-btn:last-child { border-right: none; }
+
+        .range-btn:hover {
+            color: var(--text);
+            background: rgba(255,255,255,.04);
+        }
+
+        .range-btn.active {
+            background: var(--red);
+            color: #fff;
+            box-shadow: 0 2px 12px var(--red-glow);
+        }
+
+        /* === Progress Bar === */
+        .progress-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-bg {
+            flex: 1;
+            height: 3px;
+            background: var(--surface-alt);
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--text-faintest);
+            transition: width 0.4s ease;
+        }
+
+        .progress-label {
+            font-family: 'Spline Sans Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            min-width: 80px;
+        }
+
+        /* === Grid Layout === */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .dartboard-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        svg {
+            cursor: pointer;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,.4));
+            width: min(100%, 74vh);
+            height: auto;
+            transition: all .3s;
+        }
+
+        svg:hover {
+            filter: drop-shadow(0 10px 40px rgba(0,0,0,.5));
+            transform: scale(1.01);
+        }
+
+        .info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* === Cards === */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--hairline);
+            border-radius: 2px;
+            padding: 20px;
+        }
+
+        .score-card {
+            text-align: center;
+            background: var(--surface-alt);
+            color: var(--text);
+            border: 1px solid var(--red);
+            border-left: 4px solid var(--red);
+        }
+
+        .score-card.bogey-active {
+            border-color: #ff6d00;
+        }
+
+        .score-label {
+            font-family: 'Archivo', sans-serif;
+            font-size: 10px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .score-value {
+            font-family: 'Big Shoulders Display', display;
+            font-size: 72px;
+            font-weight: 800;
+            position: relative;
+            color: var(--red);
+        }
+
+        .dart-mode-label {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .score-meta {
+            font-family: 'Spline Sans Mono', monospace;
+            font-size: 12px;
+            margin-top: 8px;
+            opacity: 0.85;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        /* === Leitner Badges === */
+        .leitner-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 2px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .leitner-problem { background: rgba(255,59,47,.15); color: var(--red); }
+        .leitner-1 { background: rgba(255,59,47,.12); color: var(--red); }
+        .leitner-2 { background: rgba(255,255,255,.06); color: var(--text-muted); }
+        .leitner-3 { background: rgba(255,255,255,.08); color: var(--text-mid); }
+        .leitner-4 { background: rgba(255,255,255,.10); color: var(--text); }
+        .leitner-5 { background: rgba(0,230,118,.10); color: var(--green); }
+
+        /* === Stats Row === */
+        .stats-row {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 14px;
+            border-radius: 2px;
+            font-size: 11px;
+            min-width: 56px;
+        }
+
+        .stat-box .stat-count {
+            font-family: 'Big Shoulders Display', display;
+            font-size: 22px;
+            font-weight: 800;
+        }
+        .stat-box .stat-label { font-size: 10px; opacity: 0.9; letter-spacing: 0.06em; }
+
+        /* === Strategy Card === */
+        .strategy-card { border-left: 3px solid var(--red); }
+
+        .strategy-card h3 {
+            color: var(--text-muted);
+            font-family: 'Spline Sans Mono', monospace;
+            font-size: 10px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-weight: 700;
+        }
+
+        .strategy-card p {
+            color: var(--text-mid);
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .strategy-card p strong {
+            color: var(--text);
+        }
+
+        /* === Merke Box === */
+        .merke-box {
+            background: rgba(255,255,255,.03);
+            border: 1px solid var(--hairline);
+            border-radius: 2px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-mid);
+        }
+
+        .merke-box strong { color: var(--text); }
+        .merke-hidden { display: none; }
+        .merke-hidden.show { display: block; }
+
+        /* === Tip Button === */
+        .tip-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-top: 8px;
+        }
+        .tip-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1px solid var(--hairline);
+            background: rgba(255,255,255,.04);
+            color: var(--text-faint);
+            font-weight: bold;
+            font-size: 11px;
+            font-style: italic;
+            font-family: Georgia, serif;
+            cursor: pointer;
+            flex: none;
+            padding: 0;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+        .tip-btn:hover {
+            background: rgba(255,255,255,.08);
+            color: var(--text-mid);
+            transform: none;
+            box-shadow: none;
+        }
+        .tip-tooltip {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 0;
+            min-width: 260px;
+            background: var(--surface);
+            border: 1px solid var(--hairline);
+            border-radius: 2px;
+            padding: 10px 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-mid);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            z-index: 10;
+            pointer-events: none;
+        }
+        .tip-tooltip strong { color: var(--text); }
+        .tip-wrapper:hover .tip-tooltip { display: block; }
+
+        /* === Feedback === */
+        .feedback {
+            padding: 15px;
+            border-radius: 2px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .feedback.show { display: block; }
+
+        .feedback.correct {
+            background: rgba(0,230,118,.06);
+            color: var(--green);
+            border: 1px solid rgba(0,230,118,.15);
+        }
+
+        .feedback.incorrect {
+            background: rgba(255,59,47,.06);
+            color: var(--red);
+            border: 1px solid rgba(255,59,47,.15);
+        }
+
+        .feedback.wrong-route {
+            background: rgba(255,255,255,.04);
+            color: var(--text-muted);
+            border: 1px solid var(--hairline);
+        }
+
+        .feedback.bogey-correct {
+            background: rgba(255,255,255,.04);
+            color: var(--text-mid);
+            border: 1px solid var(--hairline);
+        }
+
+        /* === Buttons === */
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 2px;
+            font-family: 'Archivo', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .25s;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .btn-primary {
+            background: var(--red);
+            color: #fff;
+            box-shadow: 0 4px 20px var(--red-glow);
+        }
+
+        .btn-primary:hover {
+            background: var(--red-hover);
+            box-shadow: 0 6px 28px rgba(255,59,47,.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-mid);
+            border: 1px solid var(--border-ghost);
+        }
+        .btn-secondary:hover {
+            color: var(--text);
+            border-color: var(--text);
+            transform: translateY(-1px);
+        }
+
+        .btn-bogey {
+            background: transparent;
+            color: var(--text-mid);
+            border: 1px solid var(--border-ghost);
+        }
+
+        .btn-bogey:hover {
+            color: var(--text);
+            border-color: var(--text);
+            transform: translateY(-1px);
+        }
+
+        .btn-bogey:disabled {
+            background: var(--surface-alt);
+            color: var(--text-faintest);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* === Darts Display === */
+        .darts-used {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .dart {
+            background: var(--surface-alt);
+            border: 1px solid var(--hairline);
+            padding: 10px 8px;
+            text-align: center;
+            border-radius: 2px;
+            font-family: 'Spline Sans Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            transition: all .2s;
+        }
+
+        .dart:not(.empty) {
+            border-color: var(--hairline);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .dart.empty { opacity: 0.3; color: var(--text-faintest); }
+
+        /* === Timer Bar === */
+        .timer-bar-container {
+            height: 2px;
+            background: var(--surface-alt);
+            overflow: hidden;
+            margin-top: -4px;
+        }
+        .timer-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: var(--text-faintest);
+            transition: width linear;
+        }
+
+        /* === Responsive === */
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; gap: 30px; }
+            .container { padding: 20px 16px; }
+            h1 { font-size: 28px; }
+            .score-value { font-size: 42px; }
+            .site-header { padding: 14px 16px; }
+            .controls-bar { width: 100%; }
+            .range-btn { flex: 1; text-align: center; font-size: 10px; padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a href="index.html" class="logo-link">
+            <img src="logo.jpeg" alt="NF">
+            <span>Nord Fighter</span>
+        </a>
+        <a href="index.html">&larr; Zur&uuml;ck zur Startseite</a>
+    </header>
+
+    <div class="container">
+        <h1>Checkout Trainer</h1>
+        <p class="subtitle">Lerne Checkouts wie die Profis &ndash; mit Spaced Repetition</p>
+
+        <div class="stats-row" id="statsRow">
+            <div class="stat-box leitner-1"><span class="stat-count" id="box1Count">0</span><span class="stat-label">Neu</span></div>
+            <div class="stat-box leitner-problem"><span class="stat-count" id="problemCount">0</span><span class="stat-label">Probleme</span></div>
+            <div class="stat-box leitner-2"><span class="stat-count" id="box2Count">0</span><span class="stat-label">Lernend</span></div>
+            <div class="stat-box leitner-3"><span class="stat-count" id="box3Count">0</span><span class="stat-label">Bekannt</span></div>
+            <div class="stat-box leitner-4"><span class="stat-count" id="box4Count">0</span><span class="stat-label">Sicher</span></div>
+            <div class="stat-box leitner-5"><span class="stat-count" id="box5Count">0</span><span class="stat-label">Gemeistert</span></div>
+        </div>
+
+        <div class="controls-bar">
+            <button class="range-btn active" onclick="setRange('all')">Alle</button>
+            <button class="range-btn" onclick="setRange('low')">Unter 100</button>
+            <button class="range-btn" onclick="setRange('high')">100+</button>
+            <button class="range-btn" id="problemBtn" onclick="setRange('problems')" style="border-color: #e67e22; color: #e67e22;">Problemf&auml;lle</button>
+            <button class="range-btn" onclick="resetProgress()" style="border-color: #e74c3c; color: #e74c3c;">Fortschritt l&ouml;schen</button>
+            <button class="range-btn" id="autoTimerBtn" onclick="toggleAutoTimer()">Auto-Weiter: Aus</button>
+        </div>
+
+        <div class="progress-bar-container">
+            <span class="progress-label" id="progressLabel">0 / 0 gemeistert</span>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="dartboard-section">
+                <svg id="dartboard" viewBox="0 0 280 280"></svg>
+                <p style="margin-top: 20px; text-align: center; color: var(--text-dim); font-size: 13px;">Klicke aufs Dartboard um zu werfen</p>
+            </div>
+
+            <div class="info-section">
+                <div class="card score-card" id="scoreCard">
+                    <div class="score-label">Score to check out</div>
+                    <div class="score-value" id="targetScore">-</div>
+                    <div class="dart-mode-label" id="dartModeLabel" style="display:none;"></div>
+                    <div class="score-meta">
+                        <span>Darts: <span id="dartsLeft">3</span>/<span id="dartsMax">3</span></span>
+                        <span id="leitnerInfo"></span>
+                    </div>
+                </div>
+
+                <div id="feedback" class="feedback"></div>
+
+                <div class="card">
+                    <div class="darts-used" id="dartsList">
+                        <div class="dart empty">1. Dart</div>
+                        <div class="dart empty">2. Dart</div>
+                        <div class="dart empty">3. Dart</div>
+                    </div>
+                </div>
+
+                <div class="card strategy-card">
+                    <h3>Strategie</h3>
+                    <div id="strategy"></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" id="nextBtn" onclick="newRound()">N&auml;chstes Checkout</button>
+                    <button class="btn-bogey" id="bogeyBtn" onclick="callBogey()" disabled>Bogey!</button>
+                </div>
+                <div class="timer-bar-container" id="timerBarContainer" style="display:none;">
+                    <div class="timer-bar-fill" id="timerBarFill"></div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" id="solveBtn" onclick="solveRound()" disabled>Aufl&ouml;sen</button>
+                    <button class="btn-secondary" onclick="undoLastDart()">Undo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === Auto Timer ===
+        let autoTimerEnabled = localStorage.getItem('dartsAutoTimer') === '1';
+        let autoTimerTimeout = null;
+        const AUTO_TIMER_SECONDS = 5;
+
+        function toggleAutoTimer() {
+            autoTimerEnabled = !autoTimerEnabled;
+            localStorage.setItem('dartsAutoTimer', autoTimerEnabled ? '1' : '0');
+            const btn = document.getElementById('autoTimerBtn');
+            btn.textContent = `Auto-Weiter: ${autoTimerEnabled ? 'An' : 'Aus'}`;
+            if (autoTimerEnabled) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+                cancelAutoTimer();
+            }
+        }
+
+        function startAutoTimer() {
+            if (!autoTimerEnabled) return;
+            cancelAutoTimer();
+            const container = document.getElementById('timerBarContainer');
+            const fill = document.getElementById('timerBarFill');
+            container.style.display = 'block';
+            fill.style.transition = 'none';
+            fill.style.width = '100%';
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    fill.style.transition = `width ${AUTO_TIMER_SECONDS}s linear`;
+                    fill.style.width = '0%';
+                });
+            });
+            autoTimerTimeout = setTimeout(() => {
+                container.style.display = 'none';
+                newRound();
+            }, AUTO_TIMER_SECONDS * 1000);
+        }
+
+        function cancelAutoTimer() {
+            if (autoTimerTimeout) {
+                clearTimeout(autoTimerTimeout);
+                autoTimerTimeout = null;
+            }
+            document.getElementById('timerBarContainer').style.display = 'none';
+        }
+
+        (function() {
+            if (autoTimerEnabled) {
+                document.getElementById('autoTimerBtn').classList.add('active');
+                document.getElementById('autoTimerBtn').textContent = 'Auto-Weiter: An';
+            }
+        })();
+
+        // === Data ===
+        const DARTBOARD_NUMBERS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+        const BOGEY_NUMBERS = [159, 162, 163, 165, 166, 168, 169];
+
+        const BEST_CHECKOUTS = {
+            2: { route: ['D1'], strategy: 'Einfachster Checkout.' },
+            3: { route: ['1', 'D1'], strategy: 'Das sch\u00fcchtert viele ein \u2013 ein guter Grund, es zu \u00fcben!' },
+            4: { route: ['D2'], strategy: 'S2 trifft? Bleibt D1.' },
+            5: { route: ['1', 'D2'] },
+            6: { route: ['D3'], strategy: 'S3 trifft \u2192 bleibt S1-D1. Alternative: S2-D2 wenn du komfortabel f\u00fchrst.' },
+            7: { route: ['3', 'D2'] },
+            8: { route: ['D4'] },
+            9: { route: ['1', 'D4'] },
+            10: { route: ['D5'] },
+            11: { route: ['3', 'D4'] },
+            12: { route: ['D6'] },
+            13: { route: ['1', 'D6'], altRoutes: [['11', 'D1']], strategy: 'S1 \u2192 D6. Alternativ: S11 \u2192 D1.' },
+            14: { route: ['D7'], altRoutes: [['6', 'D4'], ['10', 'D2']], strategy: 'Tipp: Auf die 6/10-Linie werfen l\u00e4sst D4 oder D2.' },
+            15: { route: ['13', 'D1'], altRoutes: [['11', 'D2'], ['3', 'D6']], strategy: 'Safety: S4 oder S6 trifft \u2192 bleibt 2-Dart-Finish. Vermeide S7-D4: S16 oder S19 = Bust! Alternative: S11-D2.' },
+            16: { route: ['D8'] },
+            17: { route: ['13', 'D2'], strategy: 'Safety: S4 oder S6 trifft \u2192 bleibt 2-Dart-Finish. Vermeide S1-D8: S20 oder S18 = Bust!' },
+            18: { route: ['D9'], altRoutes: [['6', 'D6'], ['10', 'D4']], strategy: 'Tipp: Auf die 6/10-Linie werfen l\u00e4sst D6 oder D4.' },
+            19: { route: ['11', 'D4'], altRoutes: [['3', 'D8']], strategy: 'Safety: S8 oder S14 = kein Bust. Alternative: S3-D8 (S17/T3 l\u00e4sst Double, aber S19 = Bust).' },
+            20: { route: ['D10'] },
+            21: { route: ['17', 'D2'], altRoutes: [['19', 'D1'], ['1', 'D10']], strategy: 'Safety: S3 trifft \u2192 bleibt Double. Alternative: S19-D1 (S7 oder S3 l\u00e4sst Double).' },
+            22: { route: ['D11'] },
+            23: { route: ['19', 'D2'], altRoutes: [['7', 'D8'], ['3', 'D10']], strategy: 'Safety: S7 oder S3 trifft \u2192 gutes Double bleibt.' },
+            24: { route: ['D12'] },
+            25: { route: ['17', 'D4'], altRoutes: [['3', 'D11']], strategy: 'Safety: S3 trifft \u2192 bleibt Double.' },
+            26: { route: ['D13'], altRoutes: [['6', 'D10'], ['10', 'D8']], strategy: 'Tipp: Auf die 6/10-Linie werfen l\u00e4sst D10 oder D8.' },
+            27: { route: ['19', 'D4'], altRoutes: [['7', 'D10'], ['3', 'D12']], strategy: 'Safety: S7 oder S3 trifft \u2192 gutes Double bleibt.' },
+            28: { route: ['D14'] },
+            29: { route: ['17', 'D6'], altRoutes: [['3', 'D13']], strategy: 'Safety: S3 trifft \u2192 bleibt Double.' },
+            30: { route: ['D15'], altRoutes: [['6', 'D12'], ['10', 'D10']], strategy: 'Tipp: Auf die 6/10-Linie werfen l\u00e4sst D12 oder D10.' },
+            31: { route: ['7', 'D12'], altRoutes: [['19', 'D6']], strategy: 'Safety: S19 trifft \u2192 gutes Double bleibt.' },
+            32: { route: ['D16'] },
+            33: { route: ['1', 'D16'], altRoutes: [['17', 'D8'], ['3', 'D15']], strategy: 'Safety-Schuss: S17-D8. S3 oder T3 trifft \u2192 1-Dart-Finish. Achtung: D17 oder T17 = Bust!' },
+            34: { route: ['D17'] },
+            35: { route: ['3', 'D16'], altRoutes: [['19', 'D8']], strategy: 'Split-Entscheidung: Auf die Linie zwischen 3 und 19 zielen \u2192 D16 oder D8. Achtung: D19 oder T19 = Bust!' },
+            36: { route: ['D18'] },
+            37: { route: ['5', 'D16'], altRoutes: [['17', 'D10']], strategy: 'Safety-Schuss: S17-D10. S3 oder T3 trifft \u2192 1-Dart-Finish. Achtung: T17 = Bust!' },
+            38: { route: ['D19'], altRoutes: [['6', 'D16'], ['10', 'D14']], strategy: 'Alternative: S6-D16 oder S10-D14 \u2013 auf die Linie zwischen 6 und 10 zielen.' },
+            39: { route: ['7', 'D16'], altRoutes: [['19', 'D10']], strategy: 'Safety: Mit 2 Darts auf die Linie zwischen 7 und 19 zielen.' },
+            40: { route: ['D20'] },
+            41: { route: ['9', 'D16'], altRoutes: [['17', 'D12']], strategy: 'Safety-Schuss: S17-D12. S3 oder T3 trifft \u2192 1-Dart-Finish.' },
+            42: { route: ['10', 'D16'], altRoutes: [['6', 'D18']], strategy: 'Safety: S10 Richtung S6 werfen \u2192 36 oder 32 bleibt.' },
+            43: { route: ['11', 'D16'], altRoutes: [['3', 'D20']], strategy: 'Safety: S3-D20. S17 oder S19 trifft \u2192 1-Dart-Finish.' },
+            44: { route: ['12', 'D16'], altRoutes: [['8', 'D18'], ['4', 'D20']], strategy: 'Safety: 8/16-Split oder 18/4-Split. S8, T8, S16, S18, T4, S4 \u2192 1-Dart-Finish.' },
+            45: { route: ['13', 'D16'], altRoutes: [['7', 'D19'], ['19', 'D13']], strategy: 'Safety: 7/19-Split. Alle Triples um die 13 sind sicher. 7 oder 19 garantiert ein Double.' },
+            46: { route: ['14', 'D16'], altRoutes: [['6', 'D20'], ['10', 'D18']], strategy: 'Safety: 6/10-Split. S6 oder S10 trifft \u2192 1-Dart-Finish.' },
+            47: { route: ['15', 'D16'], altRoutes: [['7', 'D20'], ['19', 'D14']], strategy: 'Safety: 7/19-Split. S7, T7 oder S19 \u2192 1-Dart-Finish. Achtung: T19 = Bust!' },
+            48: { route: ['16', 'D16'], altRoutes: [['8', 'D20']], strategy: 'Safety: 8/16-Split. S8, D8, T8, S16, D16 \u2192 1-Dart-Finish. Achtung: T16 = Bust!' },
+            49: { route: ['9', 'D20'], strategy: 'Vermeide S17-D16! S3 oder S2 l\u00e4sst kein 1-Dart-Finish und T17 = Bust.' },
+            50: { route: ['T10', 'D10'], strategy: 'Safety: S10, D10, T10, T6, D6 \u2192 1-Dart-Finish. S15 l\u00e4sst 35 (leicht zu fixen). Bull nur mit 1 Dart in der Hand!' },
+            51: { route: ['11', 'D20'], strategy: 'Vermeide S19-D16: T19 = Bust!' },
+            52: { route: ['12', 'D20'], strategy: 'Vermeide S20-D16: T20 = Bust! T12 ist auch OK (l\u00e4sst D8). Safety: S16, D16, T8, D8 \u2192 1-Dart-Finish.' },
+            53: { route: ['13', 'D20'], altRoutes: [['17', 'D18']], strategy: 'Safety mit 2 Darts: S17-D18, S3 oder T17 \u2192 1-Dart-Finish.' },
+            54: { route: ['14', 'D20'], altRoutes: [['18', 'D18']], strategy: 'Vermeide S18-D18 mit 3 Darts: T18 = Bust! Mit 2 Darts ist S18-D18 gut (S4 \u2192 Bull-Safety).' },
+            55: { route: ['15', 'D20'] },
+            56: { route: ['16', 'D20'], strategy: 'Safety: T8/T16-Split. Alle 8er/16er-Kombinationen lassen was Gutes!' },
+            57: { route: ['17', 'D20'], altRoutes: [['25', 'D16']], strategy: 'Vermeide S19-D19: T19 = Bust! Alternative: SB-D16 wenn du sicher f\u00fchrst.' },
+            58: { route: ['18', 'D20'] },
+            59: { route: ['19', 'D20'] },
+            60: { route: ['20', 'D20'], strategy: 'Achtung vor dem T20! Triffst du die Triple, bist du bust.' },
+            61: { route: ['25', 'D18'], route2: ['T11', 'D14'], strategy: 'Single Bull anpeilen. Daneben \u2192 unter 60 \u2192 einfacher 2-Dart-Finish.', merke: 'Bull-Zwillinge \u2013 immer Single Bull zuerst:<br>61 = SB + D18<br>65 = SB + D20' },
+            62: { route: ['T10', 'D16'], route2: ['T12', 'D13'], merke: 'T10-Treppe \u2013 immer T10 zuerst, das Double geht einen hoch:<br>62 = T10 + D16<br>66 = T10 + D18<br>70 = T10 + D20' },
+            63: { route: ['T9', 'D18'], route2: ['T13', 'D12'], strategy: 'Safety: S9 l\u00e4sst 54 mit 2 Darts + S4-Safety.', merke: 'T9-Paar \u2013 immer T9 zuerst:<br>63 = T9 + D18<br>67 = T9 + D20' },
+            64: { route: ['T16', 'D8'], route2: ['T14', 'D11'], strategy: 'Alle 8/16-Kombinationen sind super!', merke: 'T16-Familie \u2013 immer T16 zuerst, das Double geht einen hoch:<br>64 = T16 + D8<br>68 = T16 + D10<br>72 = T16 + D12<br>76 = T16 + D14' },
+            65: { route: ['25', 'D20'], route2: ['T15', 'D10'], strategy: 'Single Bull anpeilen. Triffst du SB nicht, hoffentlich S5+.', merke: 'Bull-Zwillinge \u2013 immer Single Bull zuerst:<br>61 = SB + D18<br>65 = SB + D20' },
+            66: { route: ['T10', 'D18'], route2: ['T16', 'D9'], strategy: 'S10 l\u00e4sst 56 \u2013 und 56 ist genial: S16, D16, T16, D8, T8 lassen alle ein Finish!', merke: 'T10-Treppe \u2013 immer T10 zuerst, das Double geht einen hoch:<br>62 = T10 + D16<br>66 = T10 + D18<br>70 = T10 + D20' },
+            67: { route: ['T9', 'D20'], route2: ['T17', 'D8'], strategy: 'Safety: S9, S12, S14 bringen dich unter 60. Vermeide T17 mit 3 Darts.', merke: 'T9-Paar \u2013 immer T9 zuerst:<br>63 = T9 + D18<br>67 = T9 + D20' },
+            68: { route: ['T16', 'D10'], route2: ['T18', 'D7'], strategy: 'Safety: S8 l\u00e4sst 60 \u2192 Single-Double-Finish ohne Bull!', merke: 'T16-Familie \u2013 immer T16 zuerst, das Double geht einen hoch:<br>64 = T16 + D8<br>68 = T16 + D10<br>72 = T16 + D12<br>76 = T16 + D14' },
+            69: { route: ['T11', 'D18'], route2: ['T19', 'D6'], strategy: 'Vorsicht! Safeties sind hier rar.', merke: '69 ist der Einzelg\u00e4nger in den 60ern \u2013 T11 kommt nur hier vor. Einfach merken: T11 + D18.' },
+            70: { route: ['T10', 'D20'], route2: ['T20', 'D5'], altRoutes: [['T18', 'D8']], strategy: 'Alternative: T18-D8.', merke: 'T10-Treppe \u2013 immer T10 zuerst, das Double geht einen hoch:<br>62 = T10 + D16<br>66 = T10 + D18<br>70 = T10 + D20' },
+            71: { route: ['T13', 'D16'], route2: ['T19', 'D7'], strategy: '2-Dart Safety: T7 l\u00e4sst Bull.', merke: '71 ist auch ein Einzelg\u00e4nger \u2013 T13 kommt nur hier vor. T13 + D16, einfach merken.' },
+            72: { route: ['T16', 'D12'], strategy: 'S16 l\u00e4sst 56! Und 56 ist genial: S16, D16, T16, D8, T8 lassen alle ein Finish.', merke: 'T16-Familie \u2013 immer T16 zuerst, das Double geht einen hoch:<br>64 = T16 + D8<br>68 = T16 + D10<br>72 = T16 + D12<br>76 = T16 + D14' },
+            73: { route: ['T19', 'D8'], merke: 'T19-Reihe \u2013 immer T19 zuerst, nur das Double \u00e4ndert sich:<br>73 = T19 + D8<br>77 = T19 + D10<br>79 = T19 + D11<br>89 = T19 + D16<br>97 = T19 + D20' },
+            74: { route: ['T14', 'D16'], route2: ['T16', 'D13'], strategy: '2-Dart Safety: T8 l\u00e4sst Bull.', merke: 'T14-Paar \u2013 immer T14 zuerst:<br>74 = T14 + D16<br>78 = T14 + D18' },
+            75: { route: ['T17', 'D12'], route2: ['25', 'Bull'], merke: 'T17-Paar \u2013 immer T17 zuerst:<br>75 = T17 + D12<br>87 = T17 + D18' },
+            76: { route: ['T16', 'D14'], route2: ['T20', 'D8'], strategy: 'T20-D8 ist beliebt, aber S1/S5 zwingt dich in ein Triple. Safety: S8/S7 bringt dich unter 70.', merke: 'T16-Familie \u2013 immer T16 zuerst, das Double geht einen hoch:<br>64 = T16 + D8<br>68 = T16 + D10<br>72 = T16 + D12<br>76 = T16 + D14' },
+            77: { route: ['T19', 'D10'], merke: 'T19-Reihe \u2013 immer T19 zuerst, nur das Double \u00e4ndert sich:<br>73 = T19 + D8<br>77 = T19 + D10<br>79 = T19 + D11<br>89 = T19 + D16<br>97 = T19 + D20' },
+            78: { route: ['T14', 'D18'], strategy: 'T18-D12 ist beliebt, aber T14 ist sicherer: S11/S9 l\u00e4sst einfacheren 2-Dart-Finish als S1/S4.', merke: 'T14-Paar \u2013 immer T14 zuerst:<br>74 = T14 + D16<br>78 = T14 + D18' },
+            79: { route: ['T19', 'D11'], route2: ['T13', 'D20'], strategy: 'T13-D20 ist beliebt mit 3 Darts, aber S13 l\u00e4sst 66 \u2013 viel schwieriger als 60 mit 2 Darts.', merke: 'T19-Reihe \u2013 immer T19 zuerst, nur das Double \u00e4ndert sich:<br>73 = T19 + D8<br>77 = T19 + D10<br>79 = T19 + D11<br>89 = T19 + D16<br>97 = T19 + D20' },
+            80: { route: ['T20', 'D10'], route2: ['T16', 'D16'], strategy: 'T16-D16 ist beliebt, aber S16 l\u00e4sst 64 \u2192 zwingt Triple/Bull. S20 l\u00e4sst 60 \u2192 einfacher!', merke: '80 ist einfach: T20 + D10. 60 + 20 = 80. Rest nach T20 ist 20, also D10.' },
+            81: { route: ['25', '16', 'D20'], route2: ['T19', 'D12'], strategy: 'SB l\u00e4sst 56 \u2192 einfacher mit 2 Darts als 62 nach einem Triple.', merke: 'Bull-Regel \u2013 immer Single Bull zuerst, dann den Rest auschecken:<br>81 = SB + S16 + D20<br>83 = SB + S18 + D20<br>84 = SB + S19 + D20<br>85 = SB + S20 + D20' },
+            82: { route: ['Bull', 'D16'], route2: ['T14', 'D20'], strategy: 'DB trifft \u2192 D16 bleibt (Bonus!). SB l\u00e4sst 57 \u2192 einfacher als 68.', merke: 'Sonderfall! Die einzige Zahl die mit Doppel-Bull startet. 82 minus 50 = 32 = D16. Triffst du nur Single Bull: 57 = S17 \u2192 D20.' },
+            83: { route: ['25', '18', 'D20'], route2: ['T17', 'D16'], strategy: 'SB l\u00e4sst 58 \u2192 einfacher mit 2 Darts als 66.', merke: 'Bull-Regel \u2013 immer Single Bull zuerst, dann den Rest auschecken:<br>81 = SB + S16 + D20<br>83 = SB + S18 + D20<br>84 = SB + S19 + D20<br>85 = SB + S20 + D20' },
+            84: { route: ['25', '19', 'D20'], route2: ['T20', 'D12'], strategy: 'SB l\u00e4sst 59 \u2192 einfacher mit 2 Darts als 64.', merke: 'Bull-Regel \u2013 immer Single Bull zuerst, dann den Rest auschecken:<br>81 = SB + S16 + D20<br>83 = SB + S18 + D20<br>84 = SB + S19 + D20<br>85 = SB + S20 + D20' },
+            85: { route: ['25', '20', 'D20'], route2: ['T15', 'D20'], strategy: 'SB l\u00e4sst 60 \u2192 einfacher mit 2 Darts als 70.', merke: 'Bull-Regel \u2013 immer Single Bull zuerst, dann den Rest auschecken:<br>81 = SB + S16 + D20<br>83 = SB + S18 + D20<br>84 = SB + S19 + D20<br>85 = SB + S20 + D20' },
+            86: { route: ['T18', 'D16'], strategy: 'SB l\u00e4sst 61, S18 l\u00e4sst 68 \u2013 gleich schwierig. Triple ist hier besser.', merke: '86 bis 90: Hier lohnt sich Bull nicht mehr, direkt Triple + Double. 86 = T18 + D16.' },
+            87: { route: ['T17', 'D18'], strategy: 'SB l\u00e4sst 62, S17 l\u00e4sst 70 \u2013 gleich schwierig. Triple ist hier besser.', merke: 'T17-Paar \u2013 immer T17 zuerst:<br>75 = T17 + D12<br>87 = T17 + D18' },
+            88: { route: ['T20', 'D14'], strategy: 'SB l\u00e4sst 63, S20 l\u00e4sst 68 \u2013 gleich schwierig. Triple ist hier besser.', merke: '88 geht \u00fcber T20 wie 80 und 96. T20 = 60, Rest ist 28 = D14.' },
+            89: { route: ['T19', 'D16'], strategy: 'SB l\u00e4sst 64, S19 l\u00e4sst 70 \u2013 gleich schwierig.', merke: 'Geh\u00f6rt zur T19-Reihe: 73=T19+D8, 77=T19+D10, 79=T19+D11, 89=T19+D16. Immer T19 zuerst, nur das Double \u00e4ndert sich.' },
+            90: { route: ['T20', 'D15'], route2: ['T18', 'D18'], strategy: 'T18-D18 ist beliebt, aber S18 l\u00e4sst 72 \u2192 zwingt Triple! S20 trifft \u2192 nochmal T20 l\u00e4sst D5 oder Bull.', merke: '90 = T20 + D15. Nicht T18 + D18 nehmen! Wenn du S18 triffst, bleiben 72 \u2013 und das braucht wieder ein Triple.' },
+            91: { route: ['25', 'T10', 'D18'], route2: ['T17', 'D20'], strategy: 'S17 l\u00e4sst 74 \u2192 zwingt Triple.', merke: 'Bull-Regel Teil 2 \u2013 SB zuerst, dann den Rest als 2-Dart-Checkout:<br>91 = SB + T10 + D18<br>92 = SB + T9 + D20<br>93 = SB + T16 + D10<br>94 = SB + T11 + D18<br>95 = SB + T10 + D20' },
+            92: { route: ['25', 'T9', 'D20'], route2: ['T20', 'D16'], strategy: 'S20 l\u00e4sst 72 \u2192 zwingt Triple. T20-D16 verlockend wenn du T20 gut triffst.', merke: 'Bull-Regel Teil 2 \u2013 SB zuerst, dann den Rest als 2-Dart-Checkout:<br>91 = SB + T10 + D18<br>92 = SB + T9 + D20<br>93 = SB + T16 + D10<br>94 = SB + T11 + D18<br>95 = SB + T10 + D20' },
+            93: { route: ['25', 'T16', 'D10'], route2: ['T19', 'D18'], strategy: 'S19 l\u00e4sst 74 \u2192 zwingt Triple.', merke: 'Bull-Regel Teil 2 \u2013 SB zuerst, dann den Rest als 2-Dart-Checkout:<br>91 = SB + T10 + D18<br>92 = SB + T9 + D20<br>93 = SB + T16 + D10<br>94 = SB + T11 + D18<br>95 = SB + T10 + D20' },
+            94: { route: ['25', 'T11', 'D18'], route2: ['T18', 'D20'], strategy: 'S18 l\u00e4sst 76 \u2192 zwingt Triple.', merke: 'Bull-Regel Teil 2 \u2013 SB zuerst, dann den Rest als 2-Dart-Checkout:<br>91 = SB + T10 + D18<br>92 = SB + T9 + D20<br>93 = SB + T16 + D10<br>94 = SB + T11 + D18<br>95 = SB + T10 + D20' },
+            95: { route: ['25', 'T10', 'D20'], route2: ['T19', 'D19'], strategy: 'S19 l\u00e4sst 76 \u2192 zwingt Triple.', merke: 'Bull-Regel Teil 2 \u2013 SB zuerst, dann den Rest als 2-Dart-Checkout:<br>91 = SB + T10 + D18<br>92 = SB + T9 + D20<br>93 = SB + T16 + D10<br>94 = SB + T11 + D18<br>95 = SB + T10 + D20' },
+            96: { route: ['T20', 'D18'], merke: '96 = T20 + D18. Einfach merken: wie 80 und 88, wieder T20 zuerst.' },
+            97: { route: ['T19', 'D20'], merke: 'T19-Reihe \u2013 immer T19 zuerst, nur das Double \u00e4ndert sich:<br>73 = T19 + D8<br>77 = T19 + D10<br>79 = T19 + D11<br>89 = T19 + D16<br>97 = T19 + D20' },
+            98: { route: ['T20', 'D19'], merke: '98 = T20 + D19. Fast wie 96 (da war es D18), nur ein Double h\u00f6her.' },
+            99: { route: ['T19', '10', 'D16'], strategy: '99 ist UNM\u00d6GLICH mit 2 Darts! T19 l\u00e4sst 42 \u2192 6/10-Safety beim zweiten Dart.', merke: 'Achtung: 99 geht nur mit 3 Darts! T19, dann S10, dann D16.' },
+            100: { route: ['T20', 'D20'], strategy: 'Achtung: S1 trifft \u2192 99 \u00fcbrig \u2192 UNM\u00d6GLICH mit 2 Darts!' },
+            101: { route: ['T20', '9', 'D16'], route2: ['T17', 'Bull'], strategy: 'Niemals T17 mit 3 Darts! S2 l\u00e4sst 99 \u2192 UNM\u00d6GLICH! T19 ist auch gut: jede 7er/3er-Variante l\u00e4sst 2-Dart-Finish.' },
+            102: { route: ['T20', '10', 'D16'], strategy: 'UNMO\u0308GLICH mit 2 Darts. Safety: S1 oder S5 l\u00e4sst 2-Dart-Finish. Achtung: T1 l\u00e4sst 99!' },
+            103: { route: ['T19', '14', 'D16'], strategy: 'UNMO\u0308GLICH mit 2 Darts. Safety: jede 7er/3er-Variante l\u00e4sst 2-Dart-Finish.' },
+            104: { route: ['T16', '16', 'D20'], route2: ['T18', 'Bull'], strategy: 'Safety: S8/S7 l\u00e4sst 2-Dart-Finish ohne Bull! Ob S16 oder T16 \u2013 du bleibst auf den 16ern. T18 mit 3 Darts schlecht: S1 stoppt dich.' },
+            105: { route: ['T20', '13', 'D16'], strategy: 'UNMO\u0308GLICH mit 2 Darts. Safety: S1 und S5 l\u00e4sst 2-Dart-Finish. Achtung: T1 stoppt dich!' },
+            106: { route: ['T20', '14', 'D16'], strategy: 'UNMO\u0308GLICH mit 2 Darts. Safety: S5 und T5 l\u00e4sst 2-Dart-Finish.' },
+            107: { route: ['T19', 'T10', 'D10'], route2: ['T19', 'Bull'], strategy: 'Safety: jede 7er/3er-Variante l\u00e4sst 2-Dart-Finish.' },
+            108: { route: ['T16', '20', 'D20'], strategy: 'UNMO\u0308GLICH mit 2 Darts. Safety: S8/S7 l\u00e4sst 2-Dart-Finish. Alternative: T18-S18-D18 (Shanghai!) mit S1/S4-Safety. S8 ist bester Miss \u2192 l\u00e4sst 100.' },
+            109: { route: ['T20', '9', 'D20'], strategy: 'UNMO\u0308GLICH mit 2 Darts. Safety: S5 l\u00e4sst 2-Dart-Finish.' },
+            110: { route: ['T19', '13', 'D20'], route2: ['T20', 'Bull'], strategy: 'Diskussionsw\u00fcrdig! T20 riskant: S5/S1 stoppt dich. T19 hat nur S7 als Gefahr. 50 vs. 53 mit letzten 2 Darts.' },
+            111: { route: ['T19', '14', 'D20'], strategy: 'Safety: S7 oder T7 l\u00e4sst 2-Dart-Finish.' },
+            112: { route: ['T20', '12', 'D20'], strategy: 'Vorsicht! T5 und D1 sind die einzigen Safeties. Versuche, diese Zahl zu vermeiden!' },
+            113: { route: ['T19', '16', 'D20'], strategy: 'Safety: S3 oder T3 l\u00e4sst 2-Dart-Finish.' },
+            114: { route: ['T19', '17', 'D20'], strategy: 'Safety: S7/T7 l\u00e4sst 2-Dart-Finish. Alternative: T18-S20-D20 (S4 l\u00e4sst 2-Dart, T4 nicht).' },
+            115: { route: ['T20', '15', 'D20'], strategy: 'Safety: S5 oder T5 l\u00e4sst 2-Dart-Finish.' },
+            116: { route: ['T19', '19', 'D20'], strategy: 'Safety: T7 oder T3 l\u00e4sst 2-Dart-Finish. T19 kann beim 1. oder 2. Dart kommen.' },
+            117: { route: ['T19', '20', 'D20'], strategy: 'Safety: S7 l\u00e4sst 2-Dart-Finish.' },
+            118: { route: ['T20', '18', 'D20'], strategy: 'Vermeide T18! T18 l\u00e4sst 64 \u2192 zwingt Triple/Bull. 58 ist viel einfacher mit 2 Darts.' },
+            119: { route: ['T19', 'T10', 'D16'], strategy: 'Safety: T3 l\u00e4sst 2-Dart-Finish. Vermeide S20 \u2192 l\u00e4sst 99!' },
+            120: { route: ['T20', '20', 'D20'], strategy: 'Safety: S20 l\u00e4sst 2-Dart-Finish.' },
+            121: { route: ['T20', '25', 'D18'], strategy: 'Safety: S20 l\u00e4sst 2-Dart-Finish. Alternative: SB-96 oder T17-70 \u2013 alle 3 mit Safety!' },
+            122: { route: ['T18', 'T16', 'D10'], strategy: 'Safety: S18 l\u00e4sst 2-Dart-Finish.' },
+            123: { route: ['T19', 'T10', 'D18'], strategy: 'Safety: S19 l\u00e4sst 2-Dart-Finish.' },
+            124: { route: ['T20', 'T16', 'D8'], strategy: 'Safety: S20 l\u00e4sst 2-Dart-Finish.' },
+            125: { route: ['25', 'T20', 'D20'], strategy: 'SB zuerst! Safety: S18 oder SB l\u00e4sst 2-Dart-Finish. T18 als Alternative zwingt dich in 2 Triples.' },
+            126: { route: ['T19', 'T11', 'D18'], strategy: 'Safety: S19 l\u00e4sst 2-Dart-Finish.' },
+            127: { route: ['T20', 'T9', 'D20'], strategy: 'Safety: S20 l\u00e4sst 2-Dart-Finish.' },
+            128: { route: ['T18', 'T14', 'D16'], strategy: 'Safety: S18 l\u00e4sst 2-Dart-Finish. Meiden wenn m\u00f6glich!' },
+            129: { route: ['T19', 'T16', 'D12'], strategy: 'Safety: S19 oder SB l\u00e4sst 2-Dart-Finish. Alternative: SB-104. Meiden wenn m\u00f6glich!' },
+            130: { route: ['T20', 'T10', 'D20'], strategy: 'Safety: S20 l\u00e4sst 2-Dart-Finish.' },
+            131: { route: ['T19', 'T14', 'D16'], strategy: 'Safety: T7 l\u00e4sst 2-Dart-Out.' },
+            132: { route: ['Bull', 'T14', 'D20'], strategy: 'Bull zuerst! SB l\u00e4sst einfacheren 2-Dart-Finish als S20. DB trifft \u2192 Bonus! Alternative: T20-T16-D12.' },
+            133: { route: ['T20', 'T19', 'D8'] },
+            134: { route: ['T20', 'T14', 'D16'] },
+            135: { route: ['Bull', 'T15', 'D20'], strategy: 'Bull zuerst! SB l\u00e4sst 2-Dart-Finish. S20 nach T20 l\u00e4sst KEINEN. Alternative: T20-T17-D12.' },
+            136: { route: ['T20', 'T20', 'D8'] },
+            137: { route: ['T20', 'T19', 'D10'] },
+            138: { route: ['T20', 'T14', 'D18'], strategy: 'Alternative: T19-T19-D12 \u2013 beide gut.' },
+            139: { route: ['T20', 'T19', 'D11'], strategy: 'Alternative: T19-82 (T14-D20).' },
+            140: { route: ['T20', 'T20', 'D10'] },
+            141: { route: ['T20', 'T19', 'D12'], strategy: 'Alternative: T19-84.' },
+            142: { route: ['T20', 'T14', 'D20'], strategy: 'Alternative: T19-T19-D14.' },
+            143: { route: ['T20', 'T17', 'D16'], strategy: 'Alternative: T19-86.' },
+            144: { route: ['T20', 'T20', 'D12'], strategy: 'Alternative: T19-87.' },
+            145: { route: ['T20', 'T15', 'D20'], strategy: 'Alternative: T19-88.' },
+            146: { route: ['T20', 'T18', 'D16'], strategy: 'Alternative: T19-T19-D16.' },
+            147: { route: ['T20', 'T17', 'D18'], strategy: 'Alternative: T19-90.' },
+            148: { route: ['T20', 'T20', 'D14'], strategy: 'Alternative: T19-91.' },
+            149: { route: ['T20', 'T19', 'D16'], strategy: 'Alternative: T19-92.' },
+            150: { route: ['T20', 'T18', 'D18'], strategy: 'Alternative: T19-T19-D18.' },
+            151: { route: ['T20', 'T17', 'D20'], strategy: 'Alternative: T19-94.' },
+            152: { route: ['T20', 'T20', 'D16'], strategy: 'Alternative: T19-T19-D19 wenn du die 19er liebst.' },
+            153: { route: ['T20', 'T19', 'D18'], strategy: 'Alternative: T19-96.' },
+            154: { route: ['T20', 'T18', 'D20'], strategy: 'Alternative: T19-97.' },
+            155: { route: ['T20', 'T19', 'D19'], strategy: 'Alternative: T19-98.' },
+            156: { route: ['T20', 'T20', 'D18'], strategy: 'Vermeide T19! T19 l\u00e4sst 99 \u2192 UNMO\u0308GLICH mit 2 Darts!' },
+            157: { route: ['T20', 'T19', 'D20'], strategy: 'Alternative: T19-100.' },
+            158: { route: ['T20', 'T20', 'D19'], strategy: 'Vermeide T19! T19 l\u00e4sst 101 \u2192 m\u00fcsstest T17-Bull treffen.' },
+            160: { route: ['T20', 'T20', 'D20'] },
+            161: { route: ['T20', 'T17', 'Bull'] },
+            164: { route: ['T20', 'T18', 'Bull'], strategy: 'Alternative: T19-T19-Bull.' },
+            167: { route: ['T20', 'T19', 'Bull'] },
+            170: { route: ['T20', 'T20', 'Bull'], strategy: 'Der h\u00f6chste m\u00f6gliche Checkout \u2013 das Meisterst\u00fcck!' },
+        };
+
+        // === Leitner SRS ===
+        const LEITNER_INTERVALS = { 1: 0, 2: 3, 3: 8, 4: 20, 5: 50 };
+        const STORAGE_KEY = 'darts-checkout-trainer';
+
+        let currentScore = null;
+        let currentDartMode = null;
+        let currentKey = null;
+        let isBogeyRound = false;
+        let dartsThrown = [];
+        let gameState = 'waiting';
+        let currentRange = 'all';
+        let problemNumbers = new Set(JSON.parse(localStorage.getItem('dartsProblemNumbers') || '[]'));
+        let roundCounter = 0;
+        let srsData = {};
+
+        function loadSRS() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    srsData = parsed.cards || {};
+                    roundCounter = parsed.roundCounter || 0;
+                }
+            } catch (e) {}
+            getAllKeys().forEach(k => {
+                if (!srsData[k]) {
+                    srsData[k] = { box: 1, nextReview: 0, correct: 0, incorrect: 0 };
+                }
+            });
+        }
+
+        function saveSRS() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                cards: srsData,
+                roundCounter: roundCounter
+            }));
+        }
+
+        function getAllKeys() {
+            const keys = [];
+            Object.keys(BEST_CHECKOUTS).forEach(n => {
+                const co = BEST_CHECKOUTS[n];
+                if (co.route2 && co.route.length !== co.route2.length) {
+                    keys.push(`${n}_${co.route.length}d`);
+                    keys.push(`${n}_${co.route2.length}d`);
+                } else {
+                    keys.push(n);
+                }
+            });
+            BOGEY_NUMBERS.forEach(n => keys.push(String(n)));
+            return keys;
+        }
+
+        function getAllNumbers() {
+            return [...new Set([...Object.keys(BEST_CHECKOUTS).map(Number), ...BOGEY_NUMBERS])];
+        }
+
+        function parseKey(key) {
+            const match = key.match(/^(\d+)_(\d)d$/);
+            if (match) return { score: parseInt(match[1]), dartMode: parseInt(match[2]) };
+            return { score: parseInt(key), dartMode: null };
+        }
+
+        function getFilteredNumbers() {
+            const all = getAllKeys();
+            if (currentRange === 'low') return all.filter(k => parseKey(k).score < 100);
+            if (currentRange === 'high') return all.filter(k => parseKey(k).score >= 100);
+            if (currentRange === 'problems') return all.filter(k => problemNumbers.has(k));
+            return all;
+        }
+
+        function pickNextKey() {
+            const pool = getFilteredNumbers();
+            roundCounter++;
+            const due = pool.filter(k => {
+                const card = srsData[k];
+                return card && roundCounter >= card.nextReview;
+            });
+            if (due.length > 0) {
+                const weighted = [];
+                due.forEach(k => {
+                    const weight = 6 - srsData[k].box;
+                    for (let i = 0; i < weight; i++) weighted.push(k);
+                });
+                return weighted[Math.floor(Math.random() * weighted.length)];
+            }
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function recordResult(key, correct) {
+            const card = srsData[key];
+            if (correct) {
+                card.correct++;
+                card.box = Math.min(5, card.box + 1);
+                problemNumbers.delete(key);
+            } else {
+                card.incorrect++;
+                card.box = 1;
+                if (card.incorrect >= 3 && card.incorrect > card.correct) {
+                    problemNumbers.add(key);
+                }
+            }
+            localStorage.setItem('dartsProblemNumbers', JSON.stringify([...problemNumbers]));
+            card.nextReview = roundCounter + LEITNER_INTERVALS[card.box];
+            saveSRS();
+            updateStatsDisplay();
+        }
+
+        function updateStatsDisplay() {
+            const pool = getFilteredNumbers();
+            const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+            let pCount = 0;
+            pool.forEach(k => {
+                if (problemNumbers.has(k)) {
+                    pCount++;
+                } else {
+                    const box = srsData[k] ? srsData[k].box : 1;
+                    counts[box]++;
+                }
+            });
+            document.getElementById('problemCount').textContent = pCount;
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`box${i}Count`).textContent = counts[i];
+            }
+            const mastered = counts[4] + counts[5];
+            const total = pool.length;
+            const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+            document.getElementById('progressLabel').textContent = `${mastered} / ${total} sicher+`;
+            document.getElementById('progressFill').style.width = `${pct}%`;
+            document.getElementById('problemBtn').textContent = `Problemf\u00e4lle (${pCount})`;
+        }
+
+        // === Range Filter ===
+        function setRange(range) {
+            currentRange = range;
+            document.querySelectorAll('.range-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.range-btn').forEach(btn => {
+                if (btn.textContent.includes('Alle') && range === 'all') btn.classList.add('active');
+                if (btn.textContent.includes('Unter') && range === 'low') btn.classList.add('active');
+                if (btn.textContent.includes('100+') && range === 'high') btn.classList.add('active');
+                if (btn.id === 'problemBtn' && range === 'problems') btn.classList.add('active');
+            });
+            updateStatsDisplay();
+            newRound();
+        }
+
+        function resetProgress() {
+            if (!confirm('Wirklich allen Lernfortschritt l\u00f6schen?')) return;
+            srsData = {};
+            roundCounter = 0;
+            getAllNumbers().forEach(n => {
+                srsData[n] = { box: 1, nextReview: 0, correct: 0, incorrect: 0 };
+            });
+            saveSRS();
+            updateStatsDisplay();
+            reset();
+        }
+
+        // === Bogey Logic ===
+        function callBogey() {
+            if (gameState !== 'playing') return;
+            if (isBogeyRound) {
+                gameState = 'feedback';
+                recordResult(currentKey, true);
+                showFeedback('bogey-correct', `Richtig! ${currentScore} ist eine Bogey-Zahl \u2013 UNM\u00d6GLICH auszuchecken! Es gibt keine Kombination aus 3 Darts, die auf einem Double endet.`);
+                document.getElementById('strategy').innerHTML = `<p><strong>Bogey-Zahlen:</strong> ${BOGEY_NUMBERS.join(', ')}</p><p>Diese Zahlen k\u00f6nnen mit 3 Darts nicht ausgecheckt werden. Merke dir das Muster: 159, 162-163, 165-166, 168-169. Zwischen den m\u00f6glichen hohen Checkouts (160, 161, 164, 167, 170) liegen L\u00fccken!</p>`;
+                document.getElementById('scoreCard').classList.add('bogey-active');
+                startAutoTimer();
+            } else {
+                gameState = 'feedback';
+                recordResult(currentKey, false);
+                showFeedback('incorrect', `Falsch! ${currentScore} ist KEINE Bogey-Zahl \u2013 das kann man auschecken!`);
+                showStrategy(currentScore);
+            }
+            document.getElementById('bogeyBtn').disabled = true;
+        }
+
+        // === Dartboard Drawing ===
+        function initDartboard() {
+            const svg = document.getElementById('dartboard');
+            const NUMBERS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+            const BLACK = '#1a1a1a';
+            const CREAM = '#e8dcc4';
+            const RED = '#d32f2f';
+            const GREEN = '#2d7a3e';
+
+            svg.innerHTML = `
+                <circle cx="140" cy="140" r="139" fill="#c8c8c8"/>
+                <circle cx="140" cy="140" r="136" fill="${BLACK}"/>
+            `;
+
+            for (let i = 0; i < 20; i++) {
+                const angle1 = (-90 + i * 18 - 9) * Math.PI / 180;
+                const angle2 = (-90 + i * 18 + 9) * Math.PI / 180;
+                const number = NUMBERS[i];
+                const singleColor = (i % 2 === 0) ? BLACK : CREAM;
+                const doubleColor = (i % 2 === 0) ? RED : GREEN;
+                const tripleColor = (i % 2 === 0) ? RED : GREEN;
+
+                drawSegment(svg, angle1, angle2, 112, 119, number, 'double', doubleColor);
+                drawSegment(svg, angle1, angle2, 74, 112, number, 'single', singleColor);
+                drawSegment(svg, angle1, angle2, 68, 74, number, 'triple', tripleColor);
+                drawSegment(svg, angle1, angle2, 11, 68, number, 'single', singleColor);
+
+                const angle = (-90 + i * 18) * Math.PI / 180;
+                const x = 140 + Math.cos(angle) * 127.5;
+                const y = 140 + Math.sin(angle) * 127.5;
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', x);
+                text.setAttribute('y', y);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('dominant-baseline', 'middle');
+                text.setAttribute('font-size', '12');
+                text.setAttribute('font-weight', 'bold');
+                text.setAttribute('fill', '#fff');
+                text.textContent = number;
+                svg.appendChild(text);
+            }
+
+            const outerBull = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            outerBull.setAttribute('cx', '140');
+            outerBull.setAttribute('cy', '140');
+            outerBull.setAttribute('r', '11');
+            outerBull.setAttribute('fill', GREEN);
+            outerBull.setAttribute('stroke', '#333');
+            outerBull.setAttribute('stroke-width', '0.5');
+            outerBull.setAttribute('data-value', '25');
+            outerBull.setAttribute('data-type', 'outer-bull');
+            outerBull.style.cursor = 'pointer';
+            svg.appendChild(outerBull);
+
+            const bull = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            bull.setAttribute('cx', '140');
+            bull.setAttribute('cy', '140');
+            bull.setAttribute('r', '5');
+            bull.setAttribute('fill', RED);
+            bull.setAttribute('stroke', '#333');
+            bull.setAttribute('stroke-width', '0.5');
+            bull.setAttribute('data-value', '50');
+            bull.setAttribute('data-type', 'bull');
+            bull.style.cursor = 'pointer';
+            svg.appendChild(bull);
+
+            svg.addEventListener('click', handleDartClick);
+        }
+
+        function drawSegment(svg, angle1, angle2, innerR, outerR, number, type, fill) {
+            const x1Inner = 140 + Math.cos(angle1) * innerR;
+            const y1Inner = 140 + Math.sin(angle1) * innerR;
+            const x1Outer = 140 + Math.cos(angle1) * outerR;
+            const y1Outer = 140 + Math.sin(angle1) * outerR;
+            const x2Inner = 140 + Math.cos(angle2) * innerR;
+            const y2Inner = 140 + Math.sin(angle2) * innerR;
+            const x2Outer = 140 + Math.cos(angle2) * outerR;
+            const y2Outer = 140 + Math.sin(angle2) * outerR;
+            const largeArc = angle2 - angle1 > Math.PI ? 1 : 0;
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            const d = `M ${x1Inner} ${y1Inner} A ${innerR} ${innerR} 0 ${largeArc} 1 ${x2Inner} ${y2Inner} L ${x2Outer} ${y2Outer} A ${outerR} ${outerR} 0 ${largeArc} 0 ${x1Outer} ${y1Outer} Z`;
+            path.setAttribute('d', d);
+            path.setAttribute('fill', fill);
+            path.setAttribute('stroke', '#333');
+            path.setAttribute('stroke-width', '0.5');
+            path.setAttribute('data-value', number);
+            path.setAttribute('data-type', type);
+            path.style.cursor = 'pointer';
+            path.style.opacity = '0.95';
+            svg.appendChild(path);
+        }
+
+        // === Game Logic ===
+        function handleDartClick(e) {
+            if (gameState !== 'playing') return;
+            const value = e.target.getAttribute('data-value');
+            const type = e.target.getAttribute('data-type');
+            if (!value) return;
+
+            if (isBogeyRound) {
+                gameState = 'feedback';
+                recordResult(currentKey, false);
+                showFeedback('incorrect', `Falle! ${currentScore} ist eine Bogey-Zahl \u2013 UNM\u00d6GLICH auszuchecken! Du h\u00e4ttest "Bogey!" dr\u00fccken sollen.`);
+                document.getElementById('strategy').innerHTML = `<p><strong>Bogey-Zahlen:</strong> ${BOGEY_NUMBERS.join(', ')}</p><p>Diese Zahlen k\u00f6nnen mit 3 Darts nicht ausgecheckt werden. Lerne sie auswendig!</p>`;
+                document.getElementById('scoreCard').classList.add('bogey-active');
+                document.getElementById('bogeyBtn').disabled = true;
+                return;
+            }
+
+            const numValue = parseInt(value);
+            let dartValue = 0;
+            if (type === 'double') dartValue = numValue * 2;
+            else if (type === 'triple') dartValue = numValue * 3;
+            else if (type === 'single') dartValue = numValue;
+            else if (type === 'bull') dartValue = 50;
+            else if (type === 'outer-bull') dartValue = 25;
+
+            throwDart(value, type, dartValue);
+        }
+
+        function throwDart(number, type, value) {
+            const maxDarts = currentDartMode || 3;
+            if (dartsThrown.length >= maxDarts) return;
+
+            dartsThrown.push({ number, type, value });
+            updateDisplay();
+
+            const totalScore = dartsThrown.reduce((sum, d) => sum + d.value, 0);
+            const lastDart = dartsThrown[dartsThrown.length - 1];
+            const finishedOnDouble = lastDart.type === 'double' || lastDart.type === 'bull';
+            const finishLabel = lastDart.type === 'bull' ? 'Bull' : `D${lastDart.number}`;
+
+            if (totalScore === currentScore && finishedOnDouble) {
+                gameState = 'feedback';
+                const checkout = BEST_CHECKOUTS[currentScore];
+                const thrownRoute = dartsThrown.map(d => {
+                    if (d.type === 'double') return `D${d.number}`;
+                    if (d.type === 'triple') return `T${d.number}`;
+                    if (d.type === 'bull') return 'Bull';
+                    if (d.type === 'outer-bull') return '25';
+                    return d.number;
+                }).join(' \u2192 ');
+                let expectedRoute;
+                if (currentDartMode && checkout) {
+                    if (checkout.route.length === currentDartMode) {
+                        expectedRoute = checkout.route;
+                    } else if (checkout.route2 && checkout.route2.length === currentDartMode) {
+                        expectedRoute = checkout.route2;
+                    }
+                } else if (checkout) {
+                    expectedRoute = checkout.route;
+                }
+                const bestRoute = expectedRoute ? expectedRoute.join(' \u2192 ') : '';
+                let msg = `Checkout! ${currentScore} in ${dartsThrown.length} Dart(s) \u2013 Finish auf ${finishLabel}.`;
+                const altMatch = checkout && checkout.altRoutes && checkout.altRoutes.some(r => r.join(' \u2192 ') === thrownRoute);
+                let routeMatch;
+                if (currentDartMode) {
+                    routeMatch = bestRoute === thrownRoute || altMatch;
+                } else {
+                    routeMatch = checkout && (bestRoute === thrownRoute || (checkout.route2 && checkout.route2.join(' \u2192 ') === thrownRoute) || altMatch);
+                }
+                if (routeMatch) {
+                    msg += ` Perfekt \u2013 genau die beste Route!`;
+                    showFeedback('correct', msg);
+                    recordResult(currentKey, true);
+                    showStrategy(currentScore);
+                    document.getElementById('bogeyBtn').disabled = true;
+                    document.getElementById('solveBtn').disabled = true;
+                    startAutoTimer();
+                } else {
+                    msg += ` Ausgecheckt, aber nicht die beste Route. Beste Route: ${bestRoute}.`;
+                    showFeedback('wrong-route', msg);
+                    recordResult(currentKey, false);
+                    showStrategy(currentScore);
+                    document.getElementById('bogeyBtn').disabled = true;
+                    document.getElementById('solveBtn').disabled = true;
+                }
+            } else if (totalScore === currentScore) {
+                gameState = 'feedback';
+                showFeedback('incorrect', `Bust! Du musst auf einem Double beenden.`);
+                showStrategy(currentScore);
+                recordResult(currentKey, false);
+                document.getElementById('bogeyBtn').disabled = true;
+                document.getElementById('solveBtn').disabled = true;
+            } else if (totalScore > currentScore || currentScore - totalScore === 1) {
+                gameState = 'feedback';
+                showFeedback('incorrect', `Bust! Du hast ${totalScore} geworfen, brauchtest aber ${currentScore}.`);
+                showStrategy(currentScore);
+                recordResult(currentKey, false);
+                document.getElementById('bogeyBtn').disabled = true;
+                document.getElementById('solveBtn').disabled = true;
+            } else if (dartsThrown.length === maxDarts) {
+                gameState = 'feedback';
+                const remaining = currentScore - totalScore;
+                showFeedback('incorrect', `Keine Darts mehr! Du hast ${totalScore} geworfen, brauchtest ${currentScore}. Es fehlten noch ${remaining}.`);
+                showStrategy(currentScore);
+                recordResult(currentKey, false);
+                document.getElementById('bogeyBtn').disabled = true;
+                document.getElementById('solveBtn').disabled = true;
+            } else {
+                gameState = 'playing';
+            }
+        }
+
+        function solveRound() {
+            if (gameState !== 'playing') return;
+            gameState = 'feedback';
+            const totalThrown = dartsThrown.reduce((sum, d) => sum + d.value, 0);
+            const remaining = currentScore - totalThrown;
+
+            if (isBogeyRound) {
+                showFeedback('bogey-correct', `Aufgel\u00f6st: ${currentScore} ist eine Bogey-Zahl \u2013 UNM\u00d6GLICH auszuchecken!`);
+                document.getElementById('strategy').innerHTML = `<p><strong>Bogey-Zahlen:</strong> ${BOGEY_NUMBERS.join(', ')}</p><p>Diese Zahlen k\u00f6nnen mit 3 Darts nicht ausgecheckt werden.</p>`;
+                document.getElementById('scoreCard').classList.add('bogey-active');
+            } else {
+                let msg = `Aufgel\u00f6st! Ziel: ${currentScore}.`;
+                if (dartsThrown.length > 0) {
+                    msg += ` Geworfen: ${totalThrown}. Fehlten noch: ${remaining}.`;
+                }
+                showFeedback('incorrect', msg);
+                showStrategy(currentScore);
+            }
+
+            recordResult(currentKey, false);
+            document.getElementById('bogeyBtn').disabled = true;
+            document.getElementById('solveBtn').disabled = true;
+        }
+
+        function undoLastDart() {
+            if (gameState !== 'playing' || dartsThrown.length === 0) return;
+            dartsThrown.pop();
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const dartsList = document.getElementById('dartsList');
+            dartsList.innerHTML = '';
+            const maxD = currentDartMode || 3;
+            dartsList.style.gridTemplateColumns = `repeat(${maxD}, 1fr)`;
+            for (let i = 0; i < maxD; i++) {
+                const div = document.createElement('div');
+                div.className = 'dart' + (i >= dartsThrown.length ? ' empty' : '');
+                if (i < dartsThrown.length) {
+                    const d = dartsThrown[i];
+                    let label = '';
+                    if (d.type === 'double') label = `D${d.number}`;
+                    else if (d.type === 'triple') label = `T${d.number}`;
+                    else if (d.type === 'single') label = d.number;
+                    else if (d.type === 'bull') label = 'Bull';
+                    else if (d.type === 'outer-bull') label = '25';
+                    div.textContent = `${label} (${d.value})`;
+                } else {
+                    div.textContent = `${i + 1}. Dart`;
+                }
+                dartsList.appendChild(div);
+            }
+            document.getElementById('dartsLeft').textContent = maxD - dartsThrown.length;
+        }
+
+        function showFeedback(type, message) {
+            const feedback = document.getElementById('feedback');
+            feedback.className = `feedback show ${type}`;
+            feedback.textContent = message;
+        }
+
+        function showStrategy(score) {
+            const strategyDiv = document.getElementById('strategy');
+            const checkout = BEST_CHECKOUTS[score];
+            if (checkout) {
+                const routeLen = checkout.route.length;
+                let html = `<p><strong>${routeLen}-Dart-Route:</strong> ${checkout.route.join(' \u2192 ')}</p>`;
+                if (checkout.route2) {
+                    const route2Len = checkout.route2.length;
+                    html += `<p><strong>${route2Len}-Dart-Route:</strong> ${checkout.route2.join(' \u2192 ')}</p>`;
+                }
+                if (checkout.merke) {
+                    html += `<div class="tip-wrapper"><button class="tip-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('show')">i</button><div class="tip-tooltip"><strong>Merke:</strong> ${checkout.merke}</div></div>`;
+                    html += `<div class="merke-box merke-hidden"><strong>Merke:</strong> ${checkout.merke}</div>`;
+                }
+                if (checkout.strategy) {
+                    html += `<p><strong>Warum?</strong> ${checkout.strategy}</p>`;
+                }
+                strategyDiv.innerHTML = html;
+            } else {
+                strategyDiv.innerHTML = `<p>Kein Checkout f\u00fcr ${score} vorhanden.</p>`;
+            }
+        }
+
+        function newRound() {
+            cancelAutoTimer();
+            const pool = getFilteredNumbers();
+            if (pool.length === 0) {
+                document.getElementById('strategy').innerHTML = '<p>Keine Problemf\u00e4lle vorhanden! Wechsle zu einem anderen Filter.</p>';
+                return;
+            }
+            currentKey = pickNextKey();
+            const parsed = parseKey(currentKey);
+            currentScore = parsed.score;
+            currentDartMode = parsed.dartMode;
+            isBogeyRound = BOGEY_NUMBERS.includes(currentScore);
+            dartsThrown = [];
+            gameState = 'playing';
+
+            document.getElementById('targetScore').textContent = currentScore;
+            const dartModeLabel = document.getElementById('dartModeLabel');
+            if (currentDartMode) {
+                dartModeLabel.textContent = `mit ${currentDartMode} Darts`;
+                dartModeLabel.style.display = 'block';
+            } else {
+                dartModeLabel.style.display = 'none';
+            }
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('scoreCard').classList.remove('bogey-active');
+            document.getElementById('bogeyBtn').disabled = false;
+            document.getElementById('solveBtn').disabled = false;
+            document.getElementById('dartsMax').textContent = currentDartMode || 3;
+            updateDisplay();
+
+            const card = srsData[currentKey];
+            const boxNames = { 1: 'Neu', 2: 'Lernend', 3: 'Bekannt', 4: 'Sicher', 5: 'Gemeistert' };
+            const leitnerInfo = document.getElementById('leitnerInfo');
+            if (problemNumbers.has(currentKey)) {
+                leitnerInfo.innerHTML = `<span class="leitner-badge leitner-problem">Problem</span>`;
+            } else {
+                leitnerInfo.innerHTML = `<span class="leitner-badge leitner-${card.box}">${boxNames[card.box]}</span>`;
+            }
+
+            let strategyHtml = '<p>Wirf deine Darts! Oder dr\u00fccke <strong>Bogey!</strong> wenn diese Zahl nicht ausgecheckt werden kann.</p>';
+            const checkout = BEST_CHECKOUTS[currentScore];
+            if (checkout && checkout.merke) {
+                strategyHtml += `<div class="tip-wrapper"><button class="tip-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('show')">i</button><div class="tip-tooltip"><strong>Merke:</strong> ${checkout.merke}</div></div>`;
+                strategyHtml += `<div class="merke-box merke-hidden"><strong>Merke:</strong> ${checkout.merke}</div>`;
+            }
+            document.getElementById('strategy').innerHTML = strategyHtml;
+
+            saveSRS();
+            updateStatsDisplay();
+        }
+
+        function reset() {
+            dartsThrown = [];
+            currentScore = null;
+            currentDartMode = null;
+            currentKey = null;
+            isBogeyRound = false;
+            gameState = 'waiting';
+
+            document.getElementById('targetScore').textContent = '-';
+            document.getElementById('dartModeLabel').style.display = 'none';
+            document.getElementById('dartsLeft').textContent = '3';
+            document.getElementById('dartsMax').textContent = '3';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('scoreCard').classList.remove('bogey-active');
+            document.getElementById('bogeyBtn').disabled = true;
+            document.getElementById('solveBtn').disabled = true;
+            document.getElementById('leitnerInfo').innerHTML = '';
+            document.getElementById('strategy').innerHTML = '<p>Klicke "N\u00e4chstes Checkout" um zu starten!</p>';
+            updateDisplay();
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' && gameState === 'feedback') {
+                e.preventDefault();
+                newRound();
+            }
+        });
+
+        // Initialize
+        initDartboard();
+        loadSRS();
+        updateStatsDisplay();
+        newRound();
+    </script>
+</body>
+</html>
