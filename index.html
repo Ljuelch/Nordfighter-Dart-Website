@@ -31,6 +31,10 @@
 
     /* Design Tokens */
     :root {
+      --cal-tr-bg: rgba(0,230,118,.10);
+      --cal-t1-bg: rgba(255,59,47,.16);
+      --cal-t2-bg: rgba(240,237,230,.07);
+      --cal-t2-accent: #d4cfc4;
       --bg: #131412;
       --surface: #181917;
       --surface-alt: #1f201e;
@@ -61,6 +65,10 @@
     }
 
     [data-theme="light"] {
+      --cal-tr-bg: rgba(0,170,85,.12);
+      --cal-t1-bg: rgba(255,59,47,.12);
+      --cal-t2-bg: rgba(26,26,26,.07);
+      --cal-t2-accent: #5a5650;
       --bg: #f5f4f1;
       --surface: #ffffff;
       --surface-alt: #eae8e3;
@@ -252,9 +260,8 @@
       filter: none;
     }
 
-    [data-theme="light"] .hero-watermark {
-      mix-blend-mode: multiply;
-      opacity: 0.12;
+    [data-theme="light"] .hero-photo img {
+      filter: none;
     }
 
     /* Hamburger */
@@ -302,7 +309,7 @@
       gap: 60px;
       align-items: center;
       padding: 44px 84px 78px 84px;
-      min-height: 600px;
+      min-height: clamp(600px, 40vw, 800px);
     }
     
     #nf-home::before {
@@ -325,22 +332,35 @@
       pointer-events: none;
     }
     
-    .hero-watermark {
+    /* Teamfoto im Hero: rechts neben dem Text, Ränder weich ausgeblendet */
+    .hero-photo {
       position: absolute;
-      top: 20px;
-      left: 58%;
-      transform: translateX(-50%);
-      width: 620px;
-      height: 620px;
-      background: center/contain no-repeat;
-      filter: grayscale(1) contrast(1.15);
-      mix-blend-mode: screen;
-      opacity: 0.32;
-      -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 40%, transparent 68%);
-      mask-image: radial-gradient(circle at 50% 46%, #000 40%, transparent 68%);
+      top: 50%;
+      /* Mitte der freien Fläche zwischen Textspalte (~600px) und Statistik-Spalte (~370px von rechts) */
+      left: calc(300px + 50vw);
+      transform: translate(-50%, -50%);
+      width: clamp(680px, 50vw, 1000px);
+      aspect-ratio: 4 / 3;
       pointer-events: none;
+      /* Weiche Ränder an allen vier Seiten (statt Oval), damit auch Köpfe nahe
+         den Ecken sichtbar bleiben. Beide Verläufe werden miteinander verschnitten. */
+      -webkit-mask-image:
+        linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
+        linear-gradient(180deg, transparent 0, #000 7%, #000 86%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
+        linear-gradient(180deg, transparent 0, #000 7%, #000 86%, transparent 100%);
+      mask-composite: intersect;
     }
-    
+
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(.85) saturate(.95);
+    }
+
     .hero-content {
       position: relative;
       z-index: 1;
@@ -821,7 +841,7 @@
       grid-template-columns: 80px 1fr 200px 1fr auto auto;
       gap: 28px;
       align-items: center;
-      padding: 26px 0;
+      padding: 26px 24px;
       border-top: 1px solid var(--hairline);
     }
     
@@ -927,6 +947,10 @@
       background: rgba(255,255,255,.02);
     }
 
+    [data-theme="light"] .team-row:hover {
+      background: rgba(0,0,0,.025);
+    }
+
     .team-toggle {
       display: inline-flex;
       align-items: center;
@@ -955,67 +979,228 @@
     .team-players {
       display: none;
       grid-column: 1 / -1;
-      padding: 16px 0 8px 80px;
+      min-width: 0;
+      --pl: 80px;
+      padding: 16px 0 8px var(--pl);
+      position: relative;
+      cursor: default;
     }
 
     .team-row.open .team-players {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      display: block;
     }
 
-    .player-card {
+    /* Spieler-Reihe: immer eine Zeile, horizontal scroll-/wischbar */
+    .players-track {
       display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 4px;
-      padding: 10px 16px 10px 10px;
-      min-width: 200px;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 8px 8px 2px 0;
     }
 
-    .player-avatar {
+    .players-track::-webkit-scrollbar { display: none; }
+
+    .players-track > .player-card {
+      flex: 0 0 190px;
+      scroll-snap-align: start;
+    }
+
+    .players-track > .player-card:last-child { scroll-snap-align: end; }
+
+    .players-arrow {
+      position: absolute;
+      top: calc(16px + 8px + 152px / 2);
+      transform: translateY(-50%);
+      z-index: 2;
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: var(--surface-alt);
       border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--text-mid);
+      font-size: 18px;
+      line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: opacity .2s, border-color .2s, color .2s;
+    }
+
+    .players-arrow:hover { border-color: var(--red); color: var(--red); }
+    .players-arrow.prev { left: max(8px, calc(var(--pl) - 20px)); }
+    .players-arrow.next { right: 8px; }
+    .players-arrow[hidden] { display: none; }
+
+    /* Punkte unter der Reihe (nur Handy, wo eine Card den Bildschirm füllt) */
+    .players-dots {
+      display: none;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .players-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border-ghost);
+      transition: background .2s, transform .2s;
+    }
+
+    .players-dots i.active { background: var(--red); transform: scale(1.35); }
+
+    @media (hover: none) {
+      .players-arrow { display: none; }
+    }
+
+    /* Spieler-Card im Hochformat: obere Hälfte Bild, darunter Name, Nummer, Text */
+    .player-card {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: 5 / 8;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+    }
+
+    .player-card { position: relative; }
+
+    /* Captain-Schleife oben rechts: Band läuft diagonal um die Ecke der Card */
+    .player-ribbon {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 104px;
+      height: 104px;
+      overflow: hidden;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Umschläge des Bandes (sichtbar außerhalb der Card) */
+    .player-ribbon::before,
+    .player-ribbon::after {
+      content: '';
+      position: absolute;
+      border: 3px solid var(--ribbon-fold);
+      border-top-color: transparent;
+      border-right-color: transparent;
+    }
+    .player-ribbon::before { top: 0; left: 0; }
+    .player-ribbon::after { bottom: 0; right: 0; }
+
+    .player-ribbon span {
+      position: absolute;
+      top: 24px;
+      left: -16px;
+      width: 156px;
+      padding: 5px 0;
+      transform: rotate(45deg);
+      text-align: center;
+      font-family: 'Big Shoulders Display', display;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--ribbon-bg);
+      box-shadow: 0 3px 10px rgba(0,0,0,.45);
+    }
+
+    .player-ribbon.captain { --ribbon-bg: var(--red); --ribbon-fold: #9e1a12; }
+    .player-ribbon.cocaptain { --ribbon-bg: #232421; --ribbon-fold: #0b0b0a; }
+    .player-ribbon.cocaptain span { box-shadow: inset 0 1px 0 var(--red), inset 0 -1px 0 var(--red), 0 3px 10px rgba(0,0,0,.45); }
+
+    .player-photo {
+      flex: 0 0 50%;
+      border-radius: 5px 5px 0 0;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
     }
 
-    .player-avatar svg {
-      width: 22px;
-      height: 22px;
+    .player-photo svg {
+      width: 40%;
+      height: 40%;
       fill: var(--text-faintest);
     }
 
-    .player-avatar img {
+    .player-photo img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 25%;
     }
 
-    .player-info {
+    .player-body {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 14px 12px 12px;
+      gap: 4px;
     }
 
     .player-name {
-      font-size: 13px;
+      font-size: 16px;
       font-weight: 600;
+      line-height: 1.25;
       color: var(--text-mid);
     }
 
     .player-nr {
       font-family: 'Spline Sans Mono', monospace;
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-faintest);
       letter-spacing: 0.05em;
+    }
+
+    .player-text {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .player-nick {
+      display: block;
+      font-family: 'Big Shoulders Display', display;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+
+    .player-fact {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .player-placeholder {
+      grid-column: 1 / -1;
+      font-size: 13px;
+      color: var(--text-faintest);
     }
 
     .team-description {
@@ -1324,6 +1509,199 @@
       background: rgba(232,228,218,.04);
     }
     
+    /* ── Kalender ── */
+    .cal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px 32px;
+      margin-bottom: 20px;
+    }
+
+    .cal-nav { display: flex; align-items: center; gap: 10px; }
+
+    .cal-nav button {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--text-mid);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+
+    .cal-nav button:hover { border-color: var(--red); color: var(--red); }
+    .cal-nav button svg { width: 16px; height: 16px; display: block; }
+
+    .cal-month {
+      font-family: 'Big Shoulders Display', display;
+      font-size: 30px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      min-width: 210px;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .cal-month span { color: var(--text-faintest); }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cal-legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .cal-legend i { width: 12px; height: 12px; display: inline-block; border-left: 3px solid; }
+    .cal-legend .lg-tr i { background: var(--cal-tr-bg); border-color: var(--green); }
+    .cal-legend .lg-t1 i { background: var(--cal-t1-bg); border-color: var(--red); }
+    .cal-legend .lg-t2 i { background: var(--cal-t2-bg); border-color: var(--cal-t2-accent); }
+    .cal-legend .lg-away i {
+      border-color: var(--text-dim);
+      background: repeating-linear-gradient(135deg, var(--border-ghost) 0 2px, transparent 2px 4px);
+    }
+
+    .cal-card { border: 1px solid var(--hairline); background: var(--surface); }
+
+    .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+    .cal-dow span {
+      padding: 10px 12px;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faintest);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .cal-cell {
+      position: relative;
+      min-height: 112px;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-right: 1px solid var(--hairline-soft);
+      border-bottom: 1px solid var(--hairline-soft);
+      min-width: 0;
+    }
+
+    .cal-cell:nth-child(7n) { border-right: none; }
+    .cal-cell.out { opacity: .3; }
+
+    .cal-dn {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 12px;
+      color: var(--text-dim);
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: -2px 0 2px -4px;
+    }
+
+    .cal-cell.today .cal-dn { background: var(--red); color: #fff; border-radius: 50%; font-weight: 700; }
+
+    /* Ein Event füllt das ganze Tagesfeld */
+    .cal-cell.ev { border-left: 3px solid; padding-left: 8px; }
+    .cal-cell.ev .cal-dn { color: var(--text-mid); }
+    .cal-cell.ev-training { background-color: var(--cal-tr-bg); border-left-color: var(--green); }
+    .cal-cell.ev-team1 { background-color: var(--cal-t1-bg); border-left-color: var(--red); }
+    .cal-cell.ev-team2 { background-color: var(--cal-t2-bg); border-left-color: var(--cal-t2-accent); }
+
+    /* Auswärtsspiele: diagonale Streifen über der Teamfarbe */
+    .cal-cell.ev-away {
+      background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 6px, transparent 6px 12px);
+    }
+    [data-theme="light"] .cal-cell.ev-away {
+      background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.045) 0 6px, transparent 6px 12px);
+    }
+
+    .cal-cell.past.ev { opacity: .6; }
+    .cal-cell.today.ev { box-shadow: inset 0 0 0 1px var(--red); }
+
+    .cal-kind {
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cal-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.2; }
+
+    .cal-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .cal-time {
+      margin-top: auto;
+      font-family: 'Spline Sans Mono', monospace;
+      font-size: 11px;
+      color: var(--text-mid);
+    }
+
+    .cal-res { font-weight: 700; }
+    .cal-res.win { color: var(--green); }
+    .cal-res.loss { color: var(--red); }
+
+    /* Wochenansicht (nur Handy) */
+    .cal-week { display: none; border: 1px solid var(--hairline); background: var(--surface); }
+
+    .cal-wd {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 14px 12px 11px;
+      border-bottom: 1px solid var(--hairline-soft);
+      border-left: 3px solid transparent;
+    }
+
+    .cal-wd:last-child { border-bottom: none; }
+    .cal-wd.ev-training { background-color: var(--cal-tr-bg); border-left-color: var(--green); }
+    .cal-wd.ev-team1 { background-color: var(--cal-t1-bg); border-left-color: var(--red); }
+    .cal-wd.ev-team2 { background-color: var(--cal-t2-bg); border-left-color: var(--cal-t2-accent); }
+    .cal-wd.ev-away { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 6px, transparent 6px 12px); }
+    [data-theme="light"] .cal-wd.ev-away { background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.045) 0 6px, transparent 6px 12px); }
+    .cal-wd.past.ev { opacity: .6; }
+    .cal-wd.empty { padding-top: 8px; padding-bottom: 8px; }
+
+    .cal-wd-d { text-align: center; line-height: 1.1; }
+    .cal-wd-d span { display: block; font-family: 'Spline Sans Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faintest); }
+    .cal-wd-d b { display: block; font-family: 'Big Shoulders Display', display; font-size: 24px; color: var(--text-mid); }
+    .cal-wd.empty .cal-wd-d b { font-size: 18px; color: var(--text-dim); }
+    .cal-wd.today .cal-wd-d b { color: var(--red); }
+
+    .cal-wd-info { min-width: 0; }
+    .cal-wd-info .cal-kind { display: block; margin-bottom: 2px; }
+    .cal-wd-info b { display: block; font-size: 15px; color: var(--text); }
+    .cal-wd-info span.s { display: block; font-size: 13px; line-height: 1.35; color: var(--text-muted); overflow-wrap: anywhere; }
+    .cal-wd-none { font-size: 12px; color: var(--text-faintest); }
+    .cal-wd-t { font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: var(--text-mid); text-align: right; white-space: nowrap; }
+    .cal-wd-today { display: inline-block; margin-left: 6px; padding: 1px 6px; font-family: 'Spline Sans Mono', monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--red); border-radius: 2px; vertical-align: middle; }
+    .cal-month small { display: block; margin-top: 4px; font-family: 'Spline Sans Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 0.12em; color: var(--text-faintest); }
+
     /* Training Section */
     .training-grid {
       display: grid;
@@ -1486,6 +1864,22 @@
       margin-bottom: 64px;
     }
     
+    .contact-logo {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-self: center;
+    }
+
+    .contact-logo img {
+      width: clamp(150px, 15vw, 240px);
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 1px var(--hairline), 0 12px 48px rgba(0, 0, 0, .45), 0 0 80px var(--green-glow);
+    }
+
     .contact-top h2 {
       font-size: 82px;
       line-height: 0.9;
@@ -1627,6 +2021,8 @@
 
       .stripe-4, .stripe-5, .stripe-6 { display: none; }
 
+      .hero-photo { left: auto; right: 24px; top: 44%; transform: translateY(-50%); width: min(640px, 56vw); }
+
       .contact-top h2 {
         font-size: 60px;
       }
@@ -1694,7 +2090,13 @@
       section#nf-home { padding: 36px 32px 56px; min-height: unset; }
       .hero-title { font-size: 60px; margin-left: 40px; }
       .hero-subtitle { margin-left: 40px; }
-      .hero-watermark { width: 400px; height: 400px; opacity: 0.2; }
+      .hero-photo { opacity: .55; }
+
+      /* Kalender */
+      .cal-cell { min-height: 96px; padding: 6px 8px 8px; }
+      .cal-cell.ev { padding-left: 6px; }
+      .cal-title { font-size: 13px; }
+      .cal-kind { font-size: 9px; }
 
       /* News */
       .news-grid { grid-template-columns: 1fr; }
@@ -1703,6 +2105,7 @@
       .team-row {
         grid-template-columns: 60px 1fr auto;
         gap: 12px;
+        padding: 22px 16px;
       }
 
       .team-league, .team-description { display: none; }
@@ -1719,12 +2122,10 @@
       }
 
       .team-players {
+        --pl: 0px;
         padding: 16px 0 8px 0;
       }
 
-      .player-card {
-        min-width: 170px;
-      }
 
       /* Jersey */
       .jersey-section { grid-template-columns: 1fr; }
@@ -1761,6 +2162,7 @@
         gap: 32px;
       }
       .contact-buttons { min-width: unset; width: 100%; }
+      .contact-logo { flex: none; align-self: center; }
       .contact-top h2 { font-size: 42px; }
 
       /* Footer */
@@ -1777,61 +2179,117 @@
     @media (max-width: 600px) {
       header { padding: 14px 16px; }
 
-      section { padding: 40px 16px; }
-      .contact-section { padding: 48px 16px 40px; }
+      section { padding: 40px 20px; }
+      .contact-section { padding: 48px 20px 40px; }
 
       h2 { font-size: 28px; }
 
-      /* Hero */
-      section#nf-home { padding: 24px 0 40px; }
-      .hero-content { padding: 24px 16px; }
-      .hero-watermark { width: 280px; height: 280px; opacity: 0.12; left: 50%; }
-      .hero-title { font-size: 44px; margin-left: 20px; }
-      .hero-subtitle { margin-left: 20px; gap: 10px; }
-      .hero-subtitle .berlin { font-size: 24px; letter-spacing: 0.2em; }
+      /* Hero — centered, bold, clean */
+      section#nf-home {
+        padding: 0;
+        min-height: unset;
+      }
+
+      .hero-content {
+        padding: 48px 24px 36px;
+        text-align: center;
+        align-items: center;
+      }
+
+      /* Handy: Teamfoto oben über die volle Breite, unten weich in den Text */
+      .hero-photo {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        transform: none;
+        width: 100%;
+        opacity: 1;
+        z-index: 1;
+        margin-bottom: -56px;
+        -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+        mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+      }
+
+      .hero-meta { justify-content: center; font-size: 9px; gap: 10px; flex-wrap: wrap; }
+
+      .hero-wordmark { display: flex; flex-direction: column; align-items: center; }
+      .hero-title { font-size: 52px; margin-left: 0; text-align: center; }
+      .hero-subtitle { margin-left: 0; gap: 10px; justify-content: center; }
+      .hero-subtitle .berlin { font-size: 22px; letter-spacing: 0.22em; }
       .hero-subtitle .ev { font-size: 10px; }
-      .hero-meta { font-size: 9px; gap: 12px; flex-wrap: wrap; }
-      .hero-description { font-size: 14px; margin: 20px 0 28px; }
-      .hero-cta { flex-direction: column; align-items: flex-start; gap: 16px; }
-      .btn-primary { width: 100%; text-align: center; padding: 14px 24px; }
-      .link-secondary { align-self: flex-start; }
+
+      .hero-description { font-size: 14px; margin: 24px 0 32px; text-align: center; max-width: 340px; }
+
+      .hero-cta { flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+      .btn-primary { width: 100%; text-align: center; padding: 16px 24px; font-size: 13px; }
+      .link-secondary { font-size: 11px; }
 
       .stripe-layer { display: none; }
 
-      /* Hero Stats — only show Tabellenplatz, Siege, Punkte */
-      .hero-stats { padding: 20px 16px 0; }
-      #hero-stats { flex-direction: row; flex-wrap: wrap; gap: 16px; }
+      /* Hero Stats — card grid */
+      .hero-stats {
+        padding: 0;
+        border-top: none;
+        background: var(--surface);
+        border-top: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      #hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+      }
+
+      #hero-stats .stat {
+        padding: 18px 12px;
+        text-align: center;
+        align-items: center;
+        border-right: 1px solid var(--hairline);
+        min-width: unset;
+      }
+
+      #hero-stats .stat:last-child { border-right: none; }
       #hero-stats .stat:nth-child(n+4) { display: none; }
-      .stat { min-width: 80px; }
-      .stat-value { font-size: 26px; }
+
+      .stat-value { font-size: 24px; }
+      .stat-label { font-size: 8px; letter-spacing: 0.16em; }
 
       /* Ticker */
       .ticker { padding: 10px 0; }
       .ticker-content { font-size: 10px; }
 
       /* News */
-      .news-card { padding: 20px 16px 24px; }
+      .news-card { padding: 22px 20px 26px; }
       .news-title { font-size: 22px; }
+      .news-text { font-size: 13px; }
 
       /* Teams */
       .team-row {
         grid-template-columns: 1fr;
-        gap: 6px;
-        padding: 18px 0;
+        gap: 8px;
+        padding: 20px 0;
       }
 
       .team-number { display: none; }
-      .team-name { font-size: 22px; }
+      .team-name { font-size: 24px; }
 
       .team-highlights {
-        grid-template-columns: repeat(2, auto);
-        gap: 8px;
+        grid-template-columns: repeat(4, auto);
+        gap: 10px;
+        font-size: 10px;
       }
       .team-highlights .hl strong { font-size: 18px; }
 
       .team-form { margin-left: 0; }
-      .team-players { padding: 12px 0 4px; }
-      .player-card { min-width: 100%; }
+      .team-players { --pl: 0px; padding: 12px 0 4px; }
+      .players-track { gap: 12px; }
+      .players-track > .player-card { flex-basis: 100%; aspect-ratio: 3 / 4; }
+      .players-dots { display: flex; }
+      .players-arrow { display: none; }
+      .player-name { font-size: 14px; }
+      .player-text { font-size: 12px; -webkit-line-clamp: 3; }
 
       /* Schedule */
       .schedule-row {
@@ -1850,7 +2308,7 @@
 
       /* Liga/Toggle buttons full width */
       .liga-select, .spielplan-toggle { width: 100%; }
-      .liga-btn, .toggle-btn { flex: 1; text-align: center; padding: 8px 12px; }
+      .liga-btn, .toggle-btn { flex: 1; text-align: center; padding: 10px 12px; }
 
       /* Training */
       .training-row {
@@ -1864,35 +2322,49 @@
       /* Gallery */
       .gallery-grid { grid-template-columns: 1fr; grid-auto-rows: 200px; }
 
-      /* Contact */
-      .contact-top h2 { font-size: 28px; }
-      .contact-text { font-size: 14px; }
+      /* Kalender: Wochenansicht statt Monatsraster */
+      .cal-top { justify-content: center; }
+      .cal-nav { width: 100%; justify-content: space-between; }
+      .cal-month { font-size: 22px; min-width: 0; flex: 1; }
+      .cal-legend { justify-content: center; font-size: 10px; gap: 6px 14px; }
+      .cal-card { display: none; }
+      .cal-week { display: block; }
+
+      /* Contact — centered */
+      .contact-top { text-align: center; align-items: center; }
+      .contact-top h2 { font-size: 26px; }
+      .contact-text { font-size: 14px; text-align: center; }
       .contact-buttons { gap: 12px; }
       .btn-member-cta { padding: 18px 20px; font-size: 14px; }
       .btn-email { padding: 16px 20px; font-size: 12px; }
 
+      /* Section stripes less visible on mobile */
+      #nf-news::before,
+      #nf-news ~ section:not(.contact-section)::before { opacity: 0.5; }
+
       /* Footer */
-      footer { gap: 12px; }
+      footer { gap: 12px; font-size: 10px; }
     }
 
     /* ── 400px: Small Mobile ── */
     @media (max-width: 400px) {
-      .hero-title { font-size: 36px; margin-left: 12px; }
-      .hero-subtitle { margin-left: 12px; }
-      .hero-subtitle .berlin { font-size: 20px; }
+      .hero-title { font-size: 42px; }
+      .hero-subtitle .berlin { font-size: 18px; }
+      .hero-description { font-size: 13px; }
       h2 { font-size: 24px; }
-      .stat-value { font-size: 22px; }
-      .contact-top h2 { font-size: 24px; }
+      .stat-value { font-size: 20px; }
+      .contact-top h2 { font-size: 22px; }
       .team-name { font-size: 20px; }
       .news-title { font-size: 20px; }
       .team-highlights .hl strong { font-size: 16px; }
+      .team-highlights { grid-template-columns: repeat(2, auto); }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="logo-section">
-      <img src="logo.jpeg" alt="Nord Fighter Logo" class="logo-image">
+      <img src="img/logo-480.webp" alt="Nord Fighter Logo" class="logo-image" width="46" height="46">
       <div class="logo-text">
         <h3>NORD FIGHTER</h3>
         <p>BERLIN e.V.</p>
@@ -1902,8 +2374,8 @@
       <a href="#nf-home">Start</a>
       <a href="#nf-team">Team</a>
       <a href="#nf-spielplan">Spielplan</a>
+      <a href="#nf-kalender">Kalender</a>
       <a href="#nf-training">Spielstätte</a>
-      <a href="#nf-galerie">Galerie</a>
       <a href="checkout.html" target="_blank">Checkout Trainer</a>
       <a href="#nf-kontakt">Kontakt</a>
       <a href="#nf-kontakt" class="nav-member-link" style="display:none;">Mitglied werden</a>
@@ -1916,7 +2388,10 @@
   </header>
   
   <section id="nf-home">
-    <div class="hero-watermark" style="background-image: url('logo.jpeg');"></div>
+    <picture class="hero-photo">
+      <source type="image/webp" srcset="img/team/team-960.webp 960w, img/team/team-1600.webp 1600w, img/team/team-2400.webp 2400w" sizes="(max-width: 600px) 100vw, (max-width: 1200px) 56vw, (max-width: 1360px) 680px, (max-width: 2000px) 50vw, 1000px">
+      <img src="img/team/team-1600.jpg" alt="Das Team von Nord Fighter Berlin e.V." width="1600" height="1200" fetchpriority="high" decoding="async">
+    </picture>
     <div class="hero-content">
       <div class="hero-meta">
         <span>13437 BERLIN</span><span>/</span><span>E-Dart</span><span>/</span><span>EST. 2008</span>
@@ -1985,20 +2460,6 @@
     </div>
   </section>
   
-  <!--
-  <section class="jersey-section">
-    <div class="jersey-left">
-      <img src="trikot.png" alt="Nord Fighter Trikot 2026" class="jersey-image">
-    </div>
-    <div class="jersey-right">
-      <div class="jersey-kicker">Neu für 2026</div>
-      <h2>Kompass, Skyline,<br>Board.</h2>
-      <p class="jersey-description">Das neue Trikot verbindet die Berliner Skyline mit unserem Vereinslogo. Kompass für Orientierung, Funkturm für Berlin, Dart für unser Spiel.</p>
-      <button class="btn-secondary">Trikot bestellen</button>
-    </div>
-  </section>
-  -->
-  
   <section id="nf-spielplan">
     <h2>Spielplan & Ergebnisse</h2>
     <div class="stripe-divider"></div>
@@ -2019,6 +2480,30 @@
     </div>
   </section>
   
+  <section id="nf-kalender">
+    <h2>Kalender</h2>
+    <div class="stripe-divider"></div>
+    <div class="cal-top">
+      <div class="cal-nav">
+        <button type="button" id="calPrev" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div class="cal-month" id="calMonth"></div>
+        <button type="button" id="calNext" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button type="button" id="calToday">Heute</button>
+      </div>
+      <div class="cal-legend">
+        <span class="lg-tr"><i></i>Training</span>
+        <span class="lg-t1"><i></i>1. Mannschaft</span>
+        <span class="lg-t2"><i></i>2. Mannschaft</span>
+        <span class="lg-away"><i></i>Auswärts</span>
+      </div>
+    </div>
+    <div class="cal-card">
+      <div class="cal-dow"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="cal-week" id="calWeek"></div>
+  </section>
+
   <section id="nf-training">
     <h2>Training & Spielstätte</h2>
     <div class="stripe-divider"></div>
@@ -2026,6 +2511,7 @@
       <div class="training-schedule">
         <div class="training-row"><div class="day">Mittwoch</div><div class="group">Training / offen für alle</div><div class="time">18:00–ca. 21:00</div></div>
         <div class="training-row"><div class="day">Freitag</div><div class="group">Ligaspiele</div><div class="time">ab 19:00</div></div>
+        <div class="training-row"><div class="day">Samstag</div><div class="group">Ligaspiele</div><div class="time">ab 19:00</div></div>
         <div class="address-block"><strong>Märkische Bierstuben</strong><br>Oranienburger Str. 91<br>13437 Berlin-Reinickendorf</div>
         <div class="address-note">Zwei Dartautomaten, gemütliche Atmosphäre, Getränke & Snacks</div>
       </div>
@@ -2039,15 +2525,10 @@
     </div>
   </section>
   
-  <section id="nf-galerie">
-    <h2>Galerie</h2>
-    <div class="stripe-divider"></div>
-    <p style="font-size:14px; color:var(--text-faintest); font-family:'Spline Sans Mono',monospace; letter-spacing:0.1em;">BILDER FOLGEN</p>
-  </section>
-  
   <section id="nf-kontakt" class="contact-section">
     <div class="contact-top">
       <div><h2>Jeder ist herzlich willkommen.<br>Egal welches Alter.</h2><p class="contact-text">Komm vorbei zum Probetraining. Ohne Anmeldung, ohne Verpflichtung. Jeden Mittwoch ab 18:30 Uhr bei uns im Vereinsheim.</p></div>
+      <div class="contact-logo"><img src="img/logo-480.webp" alt="Nord Fighter Berlin e.V. Logo" width="240" height="240" loading="lazy" decoding="async"></div>
       <div class="contact-buttons">
         <button class="btn-member-cta">Mitglied werden →</button>
         <a href="mailto:info@nordfighter-berlin.de" class="btn-email">info@nordfighter-berlin.de</a>
@@ -2060,16 +2541,17 @@
   </section>
   <script>
   (function() {
-    const API = 'https://backend-dsab.3k-darts.com/2k-backend-dsab/api/v1/frontend';
-    const NF_SEARCH = 'nord fighter';
-    const CACHE_TTL = 30 * 60 * 1000;
-    const EV_TTL = 7 * 24 * 3600000;
+    // Ligadaten kommen aus data.json (per GitHub Action von der 3kDart-API geholt,
+    // siehe scripts/fetch-3k.mjs), da die API keine CORS-Header mehr sendet.
+    const DATA_URL = 'data.json';
+    const DATA_TTL = 10 * 60 * 1000; // Cache im Browser: 10 Minuten
+    const DATA_CACHE_KEY = 'nf_data_v2'; // Version erhöhen, wenn sich der Aufbau von data.json ändert
     // Google Sheet für Custom-Ticker: Spalte A = Meldung
     const TICKER_SHEET_ID = '1YutJuXo4gUD582wM0PvPIxpQ5d2BdEysY-BM8tJWGHk';
     const TICKER_TTL = 5 * 60 * 1000;
     const LEAGUES = [
-      { fallbackEventId: 39172, label: '1. Mannschaft', day: 'Fr.' },
-      { fallbackEventId: 39179, label: '2. Mannschaft', day: 'Sa.' }
+      { label: '1. Mannschaft', day: 'Fr.' },
+      { label: '2. Mannschaft', day: 'Sa.' }
     ];
     let leagueData = [null, null], activeLiga = 0;
 
@@ -2094,127 +2576,21 @@
       return r.json();
     }
 
-    // ── Auto-Detect: aktuelle Saison finden (per Liga) ──
-    async function findEvent(fallbackId) {
-      const cacheKey = 'nf_ev_' + fallbackId;
-      const cached = getCache(cacheKey, EV_TTL);
-      if (cached) {
-        const ev = await fetchJSON(`${API}/event/${cached.eventId}`).catch(() => null);
-        const evInner = ev?.event || ev;
-        if (evInner && evInner.statusCd !== 'ARCHIV') return cached;
+    // ── Ligadaten laden (data.json) ──
+    let dataPromise;
+    function loadData() {
+      if (!dataPromise) {
+        const cached = getCache(DATA_CACHE_KEY, DATA_TTL);
+        dataPromise = cached ? Promise.resolve(cached)
+          : fetchJSON(DATA_URL + '?t=' + Date.now()).then(d => { setCache(DATA_CACHE_KEY, d, DATA_TTL); return d; });
       }
-
-      const fallbackRaw = await fetchJSON(`${API}/event/${fallbackId}`);
-      const fallbackEv = fallbackRaw.event || fallbackRaw;
-      const fallbackParts = await fetchJSON(`${API}/event/${fallbackId}/participant`);
-      const nfP = fallbackParts.find(p =>
-        (p.team?.name || p.displayName || '').toLowerCase().includes(NF_SEARCH)
-      );
-
-      if (fallbackEv.statusCd !== 'FINISH' && fallbackEv.statusCd !== 'ARCHIV') {
-        const result = { eventId: fallbackId, nfParticipantId: nfP?.id };
-        setCache(cacheKey, result);
-        return result;
-      }
-
-      for (let offset = 1; offset <= 100; offset += 10) {
-        const ids = Array.from({ length: 10 }, (_, i) => fallbackId + offset + i);
-        const events = await Promise.all(
-          ids.map(id => fetchJSON(`${API}/event/${id}`).catch(() => null))
-        );
-        const candidates = events.map(e => e?.event || e).filter(e =>
-          e && e.dartTypeCd === 'edart' && e.eventTypeCd === 'LEAGUE' &&
-          e.statusCd !== 'ARCHIV' && e.statusCd !== 'FINISH'
-        );
-        for (const c of candidates) {
-          try {
-            const parts = await fetchJSON(`${API}/event/${c.id}/participant`);
-            const nf = parts.find(p =>
-              (p.team?.name || p.displayName || '').toLowerCase().includes(NF_SEARCH)
-            );
-            if (nf) {
-              const result = { eventId: c.id, nfParticipantId: nf.id };
-              setCache(cacheKey, result);
-              return result;
-            }
-          } catch {}
-        }
-      }
-
-      const result = { eventId: fallbackId, nfParticipantId: nfP?.id, finished: true };
-      setCache(cacheKey, result, 30 * 24 * 3600000);
-      return result;
+      return dataPromise;
     }
-
-    // ── Match-Daten einer Liga laden ──
-    async function loadLeague(league) {
-      const { eventId, nfParticipantId } = await findEvent(league.fallbackEventId);
-      const cacheKey = 'nf_v5_' + eventId;
-      const cached = getCache(cacheKey, CACHE_TTL);
-      if (cached) return cached;
-
-      const eventInfo = await fetchJSON(`${API}/event/${eventId}`);
-      const phases = eventInfo.phases || [];
-      if (!phases.length) throw new Error('Keine Phasen');
-      const phaseId = phases[0].id;
-
-      const round = await fetchJSON(`${API}/event/${eventId}/phase/${phaseId}/round/0`);
-      const ids = round.matches.map(m => m.id);
-
-      const all = [];
-      for (let i = 0; i < ids.length; i += 20) {
-        const batch = ids.slice(i, i + 20);
-        const results = await Promise.all(batch.map(id => fetchJSON(`${API}/match/${id}`).catch(() => null)));
-        all.push(...results.filter(Boolean));
-      }
-
-      let nfId = nfParticipantId;
-      if (!nfId) {
-        const parts = await fetchJSON(`${API}/event/${eventId}/participant`);
-        const nf = parts.find(p => (p.team?.name || p.displayName || '').toLowerCase().includes(NF_SEARCH));
-        nfId = nf?.id;
-      }
-
-      // NF-Spieler-IDs aus Sub-Games ermitteln (1 Match reicht)
-      const nfPlayerIds = new Set();
-      const nfFinished = all.filter(m =>
-        m.statusCd === 'FINISH' && !m.byeHome && !m.byeAway &&
-        (m.participantHome?.id === nfId || m.participantGuest?.id === nfId)
-      ).slice(0, 1);
-
-      for (const tm of nfFinished) {
-        const nfIsHome = tm.participantHome?.id === nfId;
-        for (let i = 1; i <= 10; i++) {
-          const sub = await fetchJSON(`${API}/match/${tm.id + i}`).catch(() => null);
-          if (!sub || sub.parentMatch?.id !== tm.id) break;
-          const p = nfIsHome ? sub.participantHome : sub.participantGuest;
-          if (p?.id) nfPlayerIds.add(p.id);
-        }
-      }
-
-      // Performances laden und nach NF-Spielern filtern
-      let perf = { t180: 0, t171: 0, shortgames: 0, highFinish: 0 };
-      try {
-        const perfData = await fetchJSON(`${API}/event/${eventId}/performance`);
-        (perfData.performanceCatalog || []).forEach(cat => {
-          (cat.playerPerformances || []).forEach(pp => {
-            if (!nfPlayerIds.has(pp.participant?.id)) return;
-            if (cat.performanceTypeCd === 'HS') {
-              if (pp.value === 180) perf.t180 += pp.count;
-              else if (pp.value === 171) perf.t171 += pp.count;
-            } else if (cat.performanceTypeCd === 'HF') {
-              perf.highFinish += pp.count;
-            } else if (cat.performanceTypeCd === 'SG') {
-              perf.shortgames += pp.count;
-            }
-          });
-        });
-      } catch {}
-
-      const finished = (eventInfo.event || eventInfo).statusCd === 'FINISH';
-      const data = { matches: all, event: eventInfo.event || eventInfo, nfId, perf, finished };
-      setCache(cacheKey, data, finished ? 7 * 24 * 3600000 : undefined);
-      return data;
+    async function loadLeague(league, idx) {
+      const data = await loadData();
+      const l = data.leagues?.[idx];
+      if (!l) throw new Error('Keine Daten für ' + league.label);
+      return l;
     }
 
     // ── Daten verarbeiten ──
@@ -2321,9 +2697,10 @@
       const sep = '<span class="ticker-separator red">\u2726</span>';
       const sepG = '<span class="ticker-separator green">\u2726</span>';
       const custom = await fetchTickerItems();
-      let parts = custom.map(c => c.toUpperCase());
+      // Inhalte aus dem Sheet nur als Text einsetzen (kein HTML), max. 200 Zeichen je Meldung
+      let parts = custom.map(c => esc(String(c).slice(0, 200).toUpperCase()));
       leagueData.forEach(d => {
-        if (d && d.nfRow) parts.push(`${d.eventName.toUpperCase()} \u2014 PLATZ ${d.nfPosition} MIT ${d.nfRow.points} PUNKTEN`);
+        if (d && d.nfRow) parts.push(`${esc(d.eventName.toUpperCase())} \u2014 PLATZ ${d.nfPosition} MIT ${d.nfRow.points} PUNKTEN`);
       });
       parts.push('PROBETRAINING JEDEN MITTWOCH AB 18:30');
       const t = parts.map((p, i) => p + ' ' + (i % 2 === 0 ? sep : sepG)).join(' ');
@@ -2427,9 +2804,10 @@
           return `<span class="form-dot ${win ? 'win' : 'loss'}" title="${tip}"></span>`;
         }).join('');
         const formHtml = formDots ? `<div class="team-form">${formDots}</div>` : '';
-        row.innerHTML = `<div class="team-number"><span class="team-toggle">▶</span> ${num}</div><div class="team-name">Nord Fighter Berlin e.V.${idx > 0 ? ' ' + (idx + 1) : ''}</div><div class="team-league ${leagueClass}">${d.eventName}${statusBadge}</div><div class="team-description">${desc}</div><div class="team-highlights">${hl(p.t180,'180er')}${hl(p.t171,'171er')}${hl(p.shortgames,'Shortgames')}${hl(p.highFinish,'High Finish')}</div>${formHtml}<div class="team-players"><div class="player-card"><div class="player-info"><span class="player-name" style="color:var(--text-faintest)">Lade Spieler...</span></div></div></div>`;
-        row.addEventListener('click', () => toggleTeam(row));
+        row.innerHTML = `<div class="team-number"><span class="team-toggle">▶</span> ${num}</div><div class="team-name">Nord Fighter Berlin e.V.${idx > 0 ? ' ' + (idx + 1) : ''}</div><div class="team-league ${leagueClass}">${d.eventName}${statusBadge}</div><div class="team-description">${desc}</div><div class="team-highlights">${hl(p.t180,'180er')}${hl(p.t171,'171er')}${hl(p.shortgames,'Shortgames')}${hl(p.highFinish,'High Finish')}</div>${formHtml}<div class="team-players"><div class="player-placeholder">Lade Spieler...</div></div>`;
+        row.addEventListener('click', e => { if (!e.target.closest('.team-players')) toggleTeam(row); });
         container.appendChild(row);
+        toggleTeam(row); // standardmäßig aufgeklappt
       });
     }
 
@@ -2444,26 +2822,230 @@
         return;
       }
       try {
-        const data = await fetchJSON(`${API}/participant/${pid}`);
-        const members = (data.participant?.teamSeason?.teamMembers || [])
-          .map(m => ({ name: m.member?.player?.displayName || m.displayName, passNr: m.member?.player?.passNr }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+        const d = leagueData.find(x => x && String(x.nfId) === String(pid));
+        const members = d?.members || [];
+        if (!members.length) throw new Error('Keine Spieler');
         playerCache[pid] = members;
         renderPlayers(playersEl, members);
       } catch {
-        playersEl.innerHTML = '<div class="player-card"><div class="player-info"><span class="player-name" style="color:var(--red)">Fehler beim Laden</span></div></div>';
+        playersEl.innerHTML = '<div class="player-placeholder" style="color:var(--red)">Fehler beim Laden</div>';
       }
     }
 
     const personSvg = '<svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
 
-    function renderPlayers(el, players) {
-      el.innerHTML = players.map(p => {
-        const img = p.image
-          ? `<img src="${p.image}" alt="${p.name}">`
-          : personSvg;
-        return `<div class="player-card"><div class="player-avatar">${img}</div><div class="player-info"><span class="player-name">${p.name}</span><span class="player-nr">#${p.passNr || '—'}</span></div></div>`;
+    // Spielerbilder + Texte liegen in img/spieler/ (siehe README dort):
+    //   <Spielernummer>.jpg/.png/...  → Bild (alle Endungen werden der Reihe nach probiert)
+    //   spieler.json                  → Spitzname + Fakt je Spielernummer
+    // Ohne Bild bleibt das Personen-Icon, ohne Eintrag bleibt der Textbereich leer.
+    const PLAYER_DIR = 'img/spieler/';
+    const PLAYER_IMG_EXTS = ['jpg', 'JPG', 'jpeg', 'JPEG', 'png', 'PNG', 'webp', 'WEBP'];
+
+    // Prüft die Endungen der Reihe nach; liefert die Bild-URL oder null.
+    const playerImgCache = {};
+    function findPlayerImage(passNr) {
+      if (!playerImgCache[passNr]) {
+        playerImgCache[passNr] = new Promise(resolve => {
+          let i = 0;
+          const img = new Image();
+          const next = () => i < PLAYER_IMG_EXTS.length ? (img.src = PLAYER_DIR + passNr + '.' + PLAYER_IMG_EXTS[i++]) : resolve(null);
+          img.onload = () => resolve(img.src);
+          img.onerror = next;
+          next();
+        });
+      }
+      return playerImgCache[passNr];
+    }
+
+    // Spitzname + Fakt pro Spieler aus img/spieler/spieler.json (Schlüssel = Spielernummer)
+    let playerInfoPromise;
+    function loadPlayerInfo() {
+      if (!playerInfoPromise) playerInfoPromise = fetch(PLAYER_DIR + 'spieler.json?t=' + Date.now())
+        .then(r => r.ok ? r.json() : {}).catch(() => ({}));
+      return playerInfoPromise;
+    }
+
+    async function loadPlayerText(el, passNr) {
+      const info = (await loadPlayerInfo())[passNr];
+      if (!info) return;
+      const nick = (info.spitzname || '').trim().replace(/^["„“]|["“”]$/g, '');
+      const fact = (info.fakt || '').trim();
+      el.innerHTML = '';
+      if (nick) el.appendChild(Object.assign(document.createElement('span'), { className: 'player-nick', textContent: `„${nick}“` }));
+      if (fact) el.appendChild(Object.assign(document.createElement('span'), { className: 'player-fact', textContent: fact }));
+    }
+
+    async function renderPlayers(el, players) {
+      // Erst Bilder suchen, damit Spieler ohne Bild ans Ende rutschen
+      const withImg = await Promise.all(players.map(async p => ({ ...p, img: p.passNr ? await findPlayerImage(p.passNr) : null })));
+      // Reihenfolge: Captain, Co-Captain, dann Spieler mit Bild, zuletzt ohne Bild
+      const rank = p => p.role === 'captain' ? 0 : p.role === 'cocaptain' ? 1 : p.img ? 2 : 3;
+      const sorted = withImg.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(x => x.p);
+
+      el.innerHTML = `<button type="button" class="players-arrow prev" aria-label="Zurück" hidden>&#8249;</button><div class="players-track"></div><button type="button" class="players-arrow next" aria-label="Weiter" hidden>&#8250;</button><div class="players-dots" aria-hidden="true">${'<i></i>'.repeat(players.length)}</div>`;
+      const track = el.querySelector('.players-track');
+      for (const p of sorted) {
+        const card = document.createElement('div');
+        card.className = 'player-card';
+        const badge = p.role === 'captain' ? '<div class="player-ribbon captain"><span>Kapitän</span></div>'
+          : p.role === 'cocaptain' ? '<div class="player-ribbon cocaptain"><span>2. Kapitän</span></div>' : '';
+        card.innerHTML = `${badge}<div class="player-photo">${p.img ? '<img decoding="async">' : personSvg}</div><div class="player-body"><div class="player-name"></div><div class="player-nr">#${p.passNr || '—'}</div><div class="player-text"></div></div>`;
+        card.querySelector('.player-name').textContent = p.name;
+        if (p.img) Object.assign(card.querySelector('img'), { src: p.img, alt: p.name });
+        if (p.passNr) loadPlayerText(card.querySelector('.player-text'), p.passNr);
+        track.appendChild(card);
+      }
+      initPlayerArrows(el, track);
+    }
+
+    // Pfeile nur zeigen, wenn die Reihe überläuft; am Anfang/Ende ausblenden
+    function initPlayerArrows(el, track) {
+      const prev = el.querySelector('.players-arrow.prev');
+      const next = el.querySelector('.players-arrow.next');
+      const dots = [...el.querySelectorAll('.players-dots i')];
+      const update = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        prev.hidden = track.scrollLeft <= 4;
+        next.hidden = track.scrollLeft >= max - 4;
+        const card = track.firstElementChild;
+        if (card && dots.length) {
+          const stepW = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
+          const active = track.scrollLeft >= max - 4 ? dots.length - 1 : Math.round(track.scrollLeft / stepW);
+          dots.forEach((d, i) => d.classList.toggle('active', i === active));
+        }
+      };
+      const step = dir => track.scrollBy({ left: dir * track.clientWidth * 0.8, behavior: 'smooth' });
+      prev.addEventListener('click', () => step(-1));
+      next.addEventListener('click', () => step(1));
+      track.addEventListener('scroll', update, { passive: true });
+      new ResizeObserver(update).observe(track);
+      update();
+    }
+
+    // ── Kalender ──
+    // Training jeden Mittwoch ab 18:30, dazu die Spieltage beider Mannschaften aus 3kDarts.
+    // Pro Tag ein Eintrag; fällt ein Spiel auf einen Mittwoch, hat das Spiel Vorrang.
+    const CAL_TRAINING = { dow: 3, time: '18:30' };
+    const CAL_MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    const CAL_DOW = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+    const berlinFmt = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function berlinParts(date) {
+      const p = Object.fromEntries(berlinFmt.formatToParts(date).map(x => [x.type, x.value]));
+      return { key: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}`, y: +p.year, m: +p.month - 1 };
+    }
+    const calKey = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const calNow = berlinParts(new Date());
+    let calY = calNow.y, calM = calNow.m;
+    const calMobile = window.matchMedia('(max-width: 600px)');
+    const calMonday = (y, m, d) => { const dt = new Date(y, m, d); dt.setDate(dt.getDate() - (dt.getDay() + 6) % 7); return dt; };
+    const calTodayMonday = () => calMonday(calNow.y, calNow.m, +calNow.key.slice(8, 10));
+    let calWeekStart = calTodayMonday();
+    function calIsoWeek(dt) {
+      const t = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 3 - (dt.getDay() + 6) % 7);
+      const w1 = new Date(t.getFullYear(), 0, 4);
+      return 1 + Math.round(((t - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7);
+    }
+
+    function calGames() {
+      const map = new Map();
+      leagueData.forEach((d, idx) => {
+        if (!d) return;
+        d.nfMatches.forEach(m => {
+          if (!m.date || m.bye) return;
+          const { key, time } = berlinParts(new Date(m.date));
+          const win = m.setsFor > m.setsAgainst;
+          map.set(key, {
+            type: 'team' + (idx + 1), away: !m.home,
+            kind: `${idx + 1}. Mannschaft`,
+            title: m.home ? 'Heimspiel' : 'Auswärtsspiel',
+            sub: (m.home ? 'vs ' : '@ ') + m.opponent,
+            time: time + ' Uhr',
+            result: m.finished ? { win, text: `${win ? 'Sieg' : 'Niederlage'} ${m.setsFor}:${m.setsAgainst}` } : null
+          });
+        });
+      });
+      return map;
+    }
+
+    function calEvent(games, y, m, d) {
+      const key = calKey(y, m, d);
+      if (games.has(key)) return games.get(key);
+      if (new Date(y, m, d).getDay() === CAL_TRAINING.dow) {
+        return { type: 'training', kind: 'Verein', title: 'Training', sub: 'Offen für alle, ohne Anmeldung', time: `ab ${CAL_TRAINING.time} Uhr` };
+      }
+      return null;
+    }
+
+    const calResult = ev => ev.result ? `<span class="cal-res ${ev.result.win ? 'win' : 'loss'}">${esc(ev.result.text)}</span>` : esc(ev.time);
+
+    function renderCalendar() {
+      const grid = document.getElementById('calGrid');
+      if (!grid) return;
+      const games = calGames();
+      const todayKey = calNow.key;
+      document.getElementById('calMonth').innerHTML = `${CAL_MONTHS[calM]} <span>${calY}</span>`;
+
+      const startDow = (new Date(calY, calM, 1).getDay() + 6) % 7;
+      const daysIn = new Date(calY, calM + 1, 0).getDate();
+      const weeks = Math.ceil((startDow + daysIn) / 7);
+      let cells = '';
+      for (let i = 0; i < weeks * 7; i++) {
+        const dt = new Date(calY, calM, i - startDow + 1);
+        const out = dt.getMonth() !== calM;
+        const key = calKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        const ev = out ? null : calEvent(games, dt.getFullYear(), dt.getMonth(), dt.getDate());
+        const cls = ['cal-cell', out && 'out', key === todayKey && 'today', key < todayKey && 'past',
+          ev && 'ev', ev && 'ev-' + ev.type, ev?.away && 'ev-away'].filter(Boolean).join(' ');
+        const body = ev ? `<div class="cal-kind">${esc(ev.kind)}</div><div class="cal-title">${esc(ev.title)}</div><div class="cal-sub">${esc(ev.sub)}</div><div class="cal-time">${calResult(ev)}</div>` : '';
+        const title = ev ? ` title="${esc(`${ev.kind} · ${ev.title} · ${ev.sub} · ${ev.result ? ev.result.text : ev.time}`)}"` : '';
+        cells += `<div class="${cls}"${title}><div class="cal-dn">${dt.getDate()}</div>${body}</div>`;
+      }
+      grid.innerHTML = cells;
+
+      renderCalendarWeek(games, todayKey);
+    }
+
+    // Handy: eine Woche, alle 7 Tage untereinander, Einträge ausgeschrieben
+    function renderCalendarWeek(games, todayKey) {
+      const wrap = document.getElementById('calWeek');
+      if (!wrap) return;
+      const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(calWeekStart); d.setDate(d.getDate() + i); return d; });
+      const first = days[0], last = days[6];
+      if (calMobile.matches) {
+        const range = first.getMonth() === last.getMonth()
+          ? `${first.getDate()}.–${last.getDate()}. ${CAL_MONTHS[last.getMonth()]}`
+          : `${first.getDate()}. ${CAL_MONTHS[first.getMonth()].slice(0, 3)} – ${last.getDate()}. ${CAL_MONTHS[last.getMonth()].slice(0, 3)}`;
+        document.getElementById('calMonth').innerHTML = `${esc(range)}<small>KW ${calIsoWeek(first)} · ${last.getFullYear()}</small>`;
+      }
+      wrap.innerHTML = days.map(dt => {
+        const key = calKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        const ev = calEvent(games, dt.getFullYear(), dt.getMonth(), dt.getDate());
+        const cls = ['cal-wd', key === todayKey && 'today', key < todayKey && 'past', ev ? 'ev ev-' + ev.type : 'empty', ev?.away && 'ev-away'].filter(Boolean).join(' ');
+        const day = `<div class="cal-wd-d"><span>${CAL_DOW[dt.getDay()]}</span><b>${dt.getDate()}</b></div>`;
+        const todayBadge = key === todayKey ? '<span class="cal-wd-today">Heute</span>' : '';
+        if (!ev) return `<div class="${cls}">${day}<div class="cal-wd-info"><span class="cal-wd-none">Kein Termin${todayBadge}</span></div><div></div></div>`;
+        return `<div class="${cls}">${day}<div class="cal-wd-info"><span class="cal-kind">${esc(ev.kind)}${todayBadge}</span><b>${esc(ev.title)}</b><span class="s">${esc(ev.sub)}</span></div><div class="cal-wd-t">${calResult(ev)}</div></div>`;
       }).join('');
+    }
+
+    function initCalendar() {
+      const go = delta => {
+        if (calMobile.matches) {
+          calWeekStart = new Date(calWeekStart); calWeekStart.setDate(calWeekStart.getDate() + delta * 7);
+          // Monatsansicht mitziehen, damit beim Wechsel auf Desktop der passende Monat kommt
+          const thu = new Date(calWeekStart); thu.setDate(thu.getDate() + 3); calY = thu.getFullYear(); calM = thu.getMonth();
+        } else {
+          calM += delta; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; }
+          calWeekStart = calY === calNow.y && calM === calNow.m ? calTodayMonday() : calMonday(calY, calM, 1);
+        }
+        renderCalendar();
+      };
+      document.getElementById('calPrev')?.addEventListener('click', () => go(-1));
+      document.getElementById('calNext')?.addEventListener('click', () => go(1));
+      document.getElementById('calToday')?.addEventListener('click', () => { calY = calNow.y; calM = calNow.m; calWeekStart = calTodayMonday(); renderCalendar(); });
+      calMobile.addEventListener?.('change', renderCalendar);
+      renderCalendar();
     }
 
     // ── Aktive Liga rendern ──
@@ -2523,9 +3105,10 @@
 
     // ── Start ──
     async function init() {
+      initCalendar(); // Training sofort, Spiele nach dem Laden der Daten
       try {
         // Beide Ligen parallel laden
-        const results = await Promise.all(LEAGUES.map(l => loadLeague(l).catch(err => {
+        const results = await Promise.all(LEAGUES.map((l, i) => loadLeague(l, i).catch(err => {
           console.error(`Liga ${l.label} Fehler:`, err);
           return null;
         })));
@@ -2533,7 +3116,7 @@
         results.forEach((raw, idx) => {
           if (!raw) return;
           const { nfMatches, table, nfRow, nfPosition } = processData(raw.matches, raw.nfId);
-          leagueData[idx] = { nfMatches, table, nfRow, nfPosition, nfId: raw.nfId, eventName: raw.event.name || LEAGUES[idx].label, perf: raw.perf, finished: raw.finished };
+          leagueData[idx] = { members: raw.members || [], nfMatches, table, nfRow, nfPosition, nfId: raw.nfId, eventName: raw.event.name || LEAGUES[idx].label, perf: raw.perf, finished: raw.finished };
         });
 
         // Hero immer 1. Mannschaft
@@ -2546,6 +3129,7 @@
         renderTicker();
         renderActiveLiga();
         initControls();
+        renderCalendar();
       } catch (err) {
         console.error('3kDart API Fehler:', err);
         const sub = document.getElementById('spielplan-subtitle');
